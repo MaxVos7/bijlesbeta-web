@@ -84,6 +84,9 @@ export default defineNuxtPlugin(() => {
   */
   const { level } = useCookieConsent()
 
+  // For visitors without analytics consent — see `cookielessFallback`.
+  const fallback = cookielessFallback(String(posthogKey), String(posthogApiHost), String(posthogUiHost))
+
   /*
     Deliberately not awaited, and the plugin is deliberately not `async`.
 
@@ -257,8 +260,6 @@ export default defineNuxtPlugin(() => {
       return
     }
 
-    setPosthogInstance(posthog)
-
     /*
       Consent, from the existing mechanism rather than a second one.
 
@@ -278,7 +279,9 @@ export default defineNuxtPlugin(() => {
         if (next === 'analytics' || next === 'accept') {
           // Nothing to register alongside this: `omgeving` is stamped by
           // `before_send`, which needs no opt-in and no persistence.
+          fallback.deactivate()
           posthog.opt_in_capturing()
+          setPosthogInstance(posthog)
           return
         }
 
@@ -296,6 +299,10 @@ export default defineNuxtPlugin(() => {
         */
         posthog.opt_out_capturing()
         posthog.reset()
+
+        // From here on this visitor is counted cookieless, if at all.
+        clearPosthogInstance()
+        fallback.activate()
       }
       catch {
         // Storage disabled, blocked SDK, anything else — never the visitor's
@@ -311,88 +318,134 @@ function grantsAnalytics(level: ConsentLevel | null) {
 }
 
 /**
- * PostHog for production as it runs today: no key of our own, the GTM
- * container's PostHog tag still in place.
+ * PostHog for a visitor who has not granted statistieken — refused, or never
+ * answered the banner.
  *
- * That tag loads only once a visitor has granted statistieken, so on its own it
- * leaves everybody else out of PostHog entirely — no pageview, no conversion.
- * An application that came in from a visitor who never answered the banner
- * left no trace at all. So the visitors split in two, and each half gets
- * exactly one instance:
+ * The consented instance stays opted out for them, which used to mean they
+ * were not in PostHog at all: no pageview and no conversion. A docent
+ * application came in from such a visitor and left no trace. So beside it runs
+ * a second instance in `cookieless_mode: 'always'`. It stores nothing on the
+ * device — no cookie, no local storage — and PostHog counts visitors from a
+ * daily server-side hash instead; no session replay, no person, and every
+ * event is marked `tracking: cookieless`.
  *
- * - **With analytics consent**, the tag's `window.posthog`, adopted as before.
- * - **Without it** — refused, or never answered — our own instance in
- *   `cookieless_mode: 'always'`. It stores nothing on the device, no cookie
- *   and no local storage, and PostHog counts visitors from a daily
- *   server-side hash instead; there is no session replay and no person.
+ * Exactly one of the two captures at any moment. `activate()` publishes this
+ * one to `useAnalytics`; `deactivate()`, on consent, makes it drop everything
+ * (`before_send` returns null, because `opt_out_capturing()` is ignored in
+ * cookieless mode) so the consented instance can take over without a pageview
+ * counting twice. A withdrawal activates it again.
  *
- * A visitor who accepts mid-visit is handed over: the cookieless instance
- * drops everything from then on (`before_send` returns null, because
- * `opt_out_capturing()` is ignored in cookieless mode) and events queue until
- * the tag has loaded. Never both at once, so no pageview counts twice.
+ * Loaded lazily, on the first `activate()`, and as `new PostHog()` rather than
+ * the default export, so it is a standalone instance that shares no state with
+ * the consented one or with any `window.posthog`.
  *
  * Production only, read off the hostname like `omgeving`: the key is the live
- * project's, and staging or a laptop must not report into it. The project
- * needs "cookieless tracking" switched on (`cookieless_server_hash_mode`), or
- * PostHog discards these events at ingestion.
+ * project's. The project needs "cookieless tracking" switched on
+ * (`cookieless_server_hash_mode`), or PostHog discards these events at
+ * ingestion. Not `cookieless_mode: 'on_reject'`: that sends nothing until the
+ * visitor has chosen, which is the same gap again.
+ */
+function cookielessFallback(key: string, apiHost: string, uiHost: string) {
+  // Read now, while the Nuxt instance is available — this runs from plugin setup.
+  const router = useRouter()
+  const allowed = Boolean(key) && omgeving(window.location.hostname) === 'productie'
+  let active = false
+  let instance: PostHog | null = null
+  let loading = false
+
+  function load() {
+    if (loading) return
+    loading = true
+
+    import('posthog-js')
+      .then(({ PostHog: PostHogClass }) => {
+        const posthog = new PostHogClass()
+        posthog.init(key, {
+          api_host: apiHost,
+          ui_host: uiHost,
+          defaults: '2025-05-24',
+          cookieless_mode: 'always',
+          /*
+            The first page only. In cookieless mode the SDK records the
+            initial pageview but not a client-side route change — measured:
+            the landing page arrived and the next one never did, while its
+            `$web_vitals` did. Those are captured from the router below.
+          */
+          capture_pageview: true,
+          person_profiles: 'identified_only',
+          autocapture: false,
+          rageclick: false,
+          capture_dead_clicks: false,
+          disable_session_recording: true,
+          disable_surveys: true,
+          mask_personal_data_properties: true,
+          before_send: (event) => {
+            if (!active || !event) return null
+            try {
+              event.properties = {
+                ...event.properties,
+                omgeving: omgeving(window.location.hostname),
+                tracking: 'cookieless',
+              }
+            }
+            catch { /* send it unstamped rather than not at all */ }
+            return event
+          },
+        })
+
+        instance = posthog
+        if (active) setPosthogInstance(posthog)
+      })
+      .catch(() => {
+        // Chunk blocked or offline: this visitor is simply absent, as before.
+      })
+  }
+
+  // Route changes after the first page — see `capture_pageview` above. A hash
+  // or query change on the same page (`#aanmelden`) is not a new page.
+  router.afterEach((to, from) => {
+    if (!active || !instance || to.path === from.path) return
+    try {
+      instance.capture('$pageview')
+    }
+    catch { /* never the visitor's problem */ }
+  })
+
+  return {
+    activate() {
+      if (!allowed) return
+      active = true
+      if (instance) setPosthogInstance(instance)
+      else load()
+    },
+    deactivate() {
+      active = false
+    },
+  }
+}
+
+/**
+ * The setup with no key of our own and the GTM container's PostHog tag in its
+ * place. The tag only loads with analytics consent, so the cookieless fallback
+ * covers everybody else, and is handed over to the tag on consent.
  */
 function runBesideTag(cookielessKey: string, apiHost: string, uiHost: string) {
   const { level } = useCookieConsent()
-  let cookieless: PostHog | null = null
-  let retired = false
+  const fallback = cookielessFallback(cookielessKey, apiHost, uiHost)
 
   watch(level, (next) => {
-    if (!grantsAnalytics(next)) return
-    // Consent: hand over to the tag, whose instance turns up once the
-    // container has fired on `cookie_consent_update`.
-    if (cookieless && !retired) clearPosthogInstance()
-    retired = true
-    adoptTagInstance()
+    if (grantsAnalytics(next)) {
+      // Hand over to the tag, whose instance turns up once the container
+      // has fired on `cookie_consent_update`. A withdrawal after this
+      // leaves the tag running for the rest of the page, so the fallback
+      // does not come back within it.
+      fallback.deactivate()
+      clearPosthogInstance()
+      adoptTagInstance()
+      return
+    }
+    if (!adopting) fallback.activate()
   }, { immediate: true })
-
-  if (retired || !cookielessKey || omgeving(window.location.hostname) !== 'productie') return
-
-  // Dynamic, and the class rather than the default export: `new PostHog()`
-  // is a standalone instance that never touches `window.posthog`, which is
-  // the tag's.
-  import('posthog-js')
-    .then(({ PostHog: PostHogClass }) => {
-      // Consent may have arrived while the chunk was loading.
-      if (retired) return
-
-      const posthog = new PostHogClass()
-      posthog.init(cookielessKey, {
-        api_host: apiHost,
-        ui_host: uiHost,
-        defaults: '2025-05-24',
-        cookieless_mode: 'always',
-        person_profiles: 'identified_only',
-        autocapture: false,
-        rageclick: false,
-        capture_dead_clicks: false,
-        disable_session_recording: true,
-        disable_surveys: true,
-        mask_personal_data_properties: true,
-        before_send: (event) => {
-          if (retired || !event) return null
-          try {
-            event.properties = {
-              ...event.properties,
-              omgeving: omgeving(window.location.hostname),
-              tracking: 'cookieless',
-            }
-          }
-          catch { /* send it unstamped rather than not at all */ }
-          return event
-        },
-      })
-
-      cookieless = posthog
-      if (!retired) setPosthogInstance(posthog)
-    })
-    .catch(() => {
-      // Chunk blocked or offline: this visitor is simply absent, as before.
-    })
 }
 
 /**

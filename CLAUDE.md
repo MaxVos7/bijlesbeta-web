@@ -513,30 +513,30 @@ page looks wrong while it happens.
   runs — no capture, no replay, no cookie. That is the same rule `gtmId`
   follows and it is what makes the repo safe to deploy at any moment. GTM is
   still loaded for GA4; only PostHog moved.
-- **Empty key does not mean no events, though.** Production still runs with
-  the key unset and the container's PostHog tag in place, and for months every
-  `useAnalytics` event sat in the queue of an SDK that never loaded — PostHog
-  had pageviews and autocaptured clicks from the tag and not one conversion.
-  With no key, the plugin now adopts the tag's `window.posthog`
-  (`adoptTagInstance`) instead of starting its own, so there is still only
-  one instance. Consent is then the tag's: it loads on
-  `cookie_consent_update` with analytics consent only. Setting the key means
-  removing the tag in the same change.
-- **Visitors without analytics consent are tracked cookieless.** The tag alone
-  left everybody who refused or ignored the banner out of PostHog — a docent
-  application came in that PostHog never saw. So beside the tag, on
-  bijlesbeta.nl only, the plugin runs its own `new PostHog()` in
-  `cookieless_mode: 'always'` (`runBesideTag`): no cookie, no storage, no
-  replay, visitors counted from PostHog's daily server-side hash, events
-  marked `tracking: cookieless`. It uses `posthogCookielessKey`, which has the
-  live token as its default because the hostname check, not an empty key, is
-  what keeps staging out. A visitor who accepts is handed to the tag and the
-  cookieless instance drops everything from then on, so one visit never has
-  two instances capturing. This needs **cookieless tracking switched on in
-  the project** (`cookieless_server_hash_mode`, set to stateful on
-  2026-12-01); turned off, PostHog discards these events at ingestion. Not
-  `on_reject`: that mode sends nothing until the visitor has chosen, which
-  is the same gap again.
+- **Production runs with the key set and the GTM tag removed** (seen on
+  2026-12-01: `posthogKey` is in the live HTML and GTM-MJCC44HR carries no
+  PostHog). The no-key path is still there for a deploy without a key: the
+  plugin then adopts a container tag's `window.posthog` (`adoptTagInstance`,
+  via `runBesideTag`) instead of starting its own, because for months every
+  `useAnalytics` event sat in the queue of an SDK that never loaded while the
+  tag sent pageviews and no conversions. Setting the key means removing such
+  a tag in the same change.
+- **Visitors without analytics consent are tracked cookieless.** The consented
+  instance stays opted out for them, which used to mean they were not in
+  PostHog at all — a docent application came in that PostHog never saw. So on
+  bijlesbeta.nl a second `new PostHog()` runs in `cookieless_mode: 'always'`
+  (`cookielessFallback`): no cookie, no storage, no replay, visitors counted
+  from PostHog's daily server-side hash, events marked `tracking:
+  cookieless`. Exactly one of the two captures at any moment: on consent the
+  fallback drops everything (`before_send` returns null; opt-out is ignored in
+  cookieless mode) and the consented instance is published; a withdrawal
+  brings the fallback back. It uses the same key — or, in the no-key setup,
+  `posthogCookielessKey`, whose default is the live token because the
+  hostname check is what keeps staging out. This needs **cookieless tracking
+  switched on in the project** (`cookieless_server_hash_mode`, set to
+  stateful on 2026-12-01); turned off, PostHog discards these events at
+  ingestion. Not `on_reject`: that mode sends nothing until the visitor has
+  chosen, which is the same gap again.
 - **`sollicitatie_ontvangen` is sent from the server**, by
   `/api/solliciteren` through `captureServerEvent`, on every application that
   passes validation — `aangekomen: false` included, never on a honeypot hit.
