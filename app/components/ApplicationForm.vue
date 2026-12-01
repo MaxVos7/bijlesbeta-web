@@ -30,6 +30,7 @@ const form = reactive({
 })
 
 const analytics = useAnalytics()
+const route = useRoute()
 
 /*
   The kennismaking times. They are the portal's — sessions of a training the
@@ -196,6 +197,12 @@ async function submit() {
   // One part per checked box; the route collects them back into an array.
   for (const subject of form.subjects) body.append('subjects', subject)
   if (cvFile.value) body.append('cv', cvFile.value, cvFile.value.name)
+  // The ad campaign the applicant came in on, for the server-side
+  // `sollicitatie_ontvangen` only. Campaign names, never anything personal.
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+    const value = route.query[key]
+    if (typeof value === 'string' && value) body.append(key, value)
+  }
 
   try {
     const result = await $fetch('/api/solliciteren', { method: 'POST', body })

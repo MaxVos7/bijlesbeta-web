@@ -522,6 +522,30 @@ page looks wrong while it happens.
   one instance. Consent is then the tag's: it loads on
   `cookie_consent_update` with analytics consent only. Setting the key means
   removing the tag in the same change.
+- **Visitors without analytics consent are tracked cookieless.** The tag alone
+  left everybody who refused or ignored the banner out of PostHog — a docent
+  application came in that PostHog never saw. So beside the tag, on
+  bijlesbeta.nl only, the plugin runs its own `new PostHog()` in
+  `cookieless_mode: 'always'` (`runBesideTag`): no cookie, no storage, no
+  replay, visitors counted from PostHog's daily server-side hash, events
+  marked `tracking: cookieless`. It uses `posthogCookielessKey`, which has the
+  live token as its default because the hostname check, not an empty key, is
+  what keeps staging out. A visitor who accepts is handed to the tag and the
+  cookieless instance drops everything from then on, so one visit never has
+  two instances capturing. This needs **cookieless tracking switched on in
+  the project** (`cookieless_server_hash_mode`, set to stateful on
+  2026-12-01); turned off, PostHog discards these events at ingestion. Not
+  `on_reject`: that mode sends nothing until the visitor has chosen, which
+  is the same gap again.
+- **`sollicitatie_ontvangen` is sent from the server**, by
+  `/api/solliciteren` through `captureServerEvent`, on every application that
+  passes validation — `aangekomen: false` included, never on a honeypot hit.
+  It is the count to trust for docent applications: it needs no consent, no
+  JavaScript and no unblocked `eu.i.posthog.com`, because it carries a fresh
+  random `distinct_id`, no person profile, nothing read from the device, and
+  only the shape of the submission plus the UTM parameters the form found in
+  its URL. The browser's `sollicitatie_verzonden` stays for funnels inside a
+  session; don't add the two together.
 - **The import is dynamic and the plugin is not `async`.** The SDK is ~250 KB;
   awaiting it in a plugin would hold hydration on a site that measures its own
   Core Web Vitals. Events raised before the chunk lands are queued in

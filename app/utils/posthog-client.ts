@@ -73,6 +73,18 @@ export function withPosthog(fn: (posthog: PostHog) => void) {
   if (pending.length < PENDING_MAX) pending.push(fn)
 }
 
+/**
+ * Withdraws the published instance, so events wait in the queue again.
+ *
+ * Used for one hand-over only: a visitor who accepts statistieken while the
+ * cookieless instance is running. Its events stop the moment they consent,
+ * and the Tag Manager instance — which can take a moment to load — picks them
+ * up from the queue once `setPosthogInstance` is called with it.
+ */
+export function clearPosthogInstance() {
+  instance = null
+}
+
 /** The instance, or `null` when there is nothing to send to. */
 export function getPosthogInstance(): PostHog | null {
   return instance

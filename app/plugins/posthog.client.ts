@@ -4,9 +4,10 @@
  * everything goes through `useAnalytics()`, which reads the instance this
  * plugin publishes to `app/utils/posthog-client.ts`.
  *
- * Client-only, deliberately. There is no server-side capture here: every event
- * this site sends is a thing a visitor did in the browser, and a `.client`
- * plugin means the SSR render carries no analytics code at all.
+ * Client-only, deliberately: a `.client` plugin means the SSR render carries
+ * no analytics code at all. The one server-side capture is the application
+ * itself, `sollicitatie_ontvangen` from `/api/solliciteren` — see
+ * `server/utils/posthog-capture.ts` for why that one can't depend on a browser.
  *
  * It loads after `consent.ts` because Nuxt orders plugins by filename and
  * `consent` sorts ahead of `posthog` — which matters, since this reads the
@@ -31,6 +32,7 @@
  * ends in the `catch` and changes nothing else.
  */
 import type { PostHog } from 'posthog-js'
+import type { ConsentLevel } from '~/composables/useCookieConsent'
 
 /**
  * Which deploy an event came from, registered as a super property so it rides
@@ -55,7 +57,7 @@ function omgeving(hostname: string): 'productie' | 'staging' | 'lokaal' {
 }
 
 export default defineNuxtPlugin(() => {
-  const { posthogKey, posthogApiHost, posthogUiHost } = useRuntimeConfig().public
+  const { posthogKey, posthogCookielessKey, posthogApiHost, posthogUiHost } = useRuntimeConfig().public
 
   // No key, no SDK of our own — and no error either. This is the state the
   // repo ships in, and the state every environment stays in until the GTM tag
@@ -68,7 +70,7 @@ export default defineNuxtPlugin(() => {
   // PostHog saw pageviews and clicks from the tag and not one conversion. So
   // with no key we adopt the tag's instance instead of starting a second one.
   if (!posthogKey) {
-    adoptTagInstance()
+    runBesideTag(String(posthogCookielessKey), String(posthogApiHost), String(posthogUiHost))
     return
   }
 
@@ -303,27 +305,120 @@ export default defineNuxtPlugin(() => {
   }
 })
 
+/** Whether a consent level covers PostHog's own storage. */
+function grantsAnalytics(level: ConsentLevel | null) {
+  return level === 'analytics' || level === 'accept'
+}
+
+/**
+ * PostHog for production as it runs today: no key of our own, the GTM
+ * container's PostHog tag still in place.
+ *
+ * That tag loads only once a visitor has granted statistieken, so on its own it
+ * leaves everybody else out of PostHog entirely — no pageview, no conversion.
+ * An application that came in from a visitor who never answered the banner
+ * left no trace at all. So the visitors split in two, and each half gets
+ * exactly one instance:
+ *
+ * - **With analytics consent**, the tag's `window.posthog`, adopted as before.
+ * - **Without it** — refused, or never answered — our own instance in
+ *   `cookieless_mode: 'always'`. It stores nothing on the device, no cookie
+ *   and no local storage, and PostHog counts visitors from a daily
+ *   server-side hash instead; there is no session replay and no person.
+ *
+ * A visitor who accepts mid-visit is handed over: the cookieless instance
+ * drops everything from then on (`before_send` returns null, because
+ * `opt_out_capturing()` is ignored in cookieless mode) and events queue until
+ * the tag has loaded. Never both at once, so no pageview counts twice.
+ *
+ * Production only, read off the hostname like `omgeving`: the key is the live
+ * project's, and staging or a laptop must not report into it. The project
+ * needs "cookieless tracking" switched on (`cookieless_server_hash_mode`), or
+ * PostHog discards these events at ingestion.
+ */
+function runBesideTag(cookielessKey: string, apiHost: string, uiHost: string) {
+  const { level } = useCookieConsent()
+  let cookieless: PostHog | null = null
+  let retired = false
+
+  watch(level, (next) => {
+    if (!grantsAnalytics(next)) return
+    // Consent: hand over to the tag, whose instance turns up once the
+    // container has fired on `cookie_consent_update`.
+    if (cookieless && !retired) clearPosthogInstance()
+    retired = true
+    adoptTagInstance()
+  }, { immediate: true })
+
+  if (retired || !cookielessKey || omgeving(window.location.hostname) !== 'productie') return
+
+  // Dynamic, and the class rather than the default export: `new PostHog()`
+  // is a standalone instance that never touches `window.posthog`, which is
+  // the tag's.
+  import('posthog-js')
+    .then(({ PostHog: PostHogClass }) => {
+      // Consent may have arrived while the chunk was loading.
+      if (retired) return
+
+      const posthog = new PostHogClass()
+      posthog.init(cookielessKey, {
+        api_host: apiHost,
+        ui_host: uiHost,
+        defaults: '2025-05-24',
+        cookieless_mode: 'always',
+        person_profiles: 'identified_only',
+        autocapture: false,
+        rageclick: false,
+        capture_dead_clicks: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        mask_personal_data_properties: true,
+        before_send: (event) => {
+          if (retired || !event) return null
+          try {
+            event.properties = {
+              ...event.properties,
+              omgeving: omgeving(window.location.hostname),
+              tracking: 'cookieless',
+            }
+          }
+          catch { /* send it unstamped rather than not at all */ }
+          return event
+        },
+      })
+
+      cookieless = posthog
+      if (!retired) setPosthogInstance(posthog)
+    })
+    .catch(() => {
+      // Chunk blocked or offline: this visitor is simply absent, as before.
+    })
+}
+
 /**
  * Hands the GTM tag's `window.posthog` to `useAnalytics`, once it exists.
  *
- * Used only when `NUXT_PUBLIC_POSTHOG_KEY` is unset, so there is never a
- * second instance: either ours runs and the tag must go, or the tag runs and
- * this borrows it. Consent is then the container's business — its tag fires
- * on `cookie_consent_update` and only with analytics consent, so until a
- * visitor has said yes there is no `window.posthog` and events wait in the
- * bounded queue in `posthog-client.ts`, exactly as they would for our own SDK.
+ * Used only when `NUXT_PUBLIC_POSTHOG_KEY` is unset, and only for a visitor
+ * with analytics consent, so there is never a second instance capturing at the
+ * same time: either ours runs and the tag must go, or the tag runs and this
+ * borrows it. Its tag fires on `cookie_consent_update` and only with analytics
+ * consent; until it is here, events wait in the bounded queue in
+ * `posthog-client.ts`.
  *
- * Polled rather than hooked, because the tag can load at any point — on the
- * first page load for a returning visitor, or minutes in when somebody finally
- * answers the banner. Once a second is nothing next to a pageview; the poll
- * stops when the instance turns up, and gives up after ten minutes so a
- * visitor who never consents isn't carrying a timer around forever.
+ * Polled rather than hooked, because the tag can load at any point after
+ * consent. The poll stops when the instance turns up, and gives up after ten
+ * minutes so a blocked tag doesn't leave a timer running forever.
  *
  * The tag's snippet installs a stub whose `capture` queues until its own
  * library has loaded, so adopting the stub early loses nothing. Events sent
  * this way miss `omgeving`, which is stamped by our `before_send` only.
  */
+let adopting = false
+
 function adoptTagInstance() {
+  if (adopting) return
+  adopting = true
+
   const found = () => {
     const ph = (window as unknown as { posthog?: PostHog }).posthog
     return ph && typeof ph.capture === 'function' ? ph : null

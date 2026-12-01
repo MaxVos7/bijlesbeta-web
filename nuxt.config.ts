@@ -141,6 +141,16 @@ export default defineNuxtConfig({
         a code change.
       */
       posthogKey: '',
+      /*
+        The live project's public token, for the two things that run while the
+        GTM tag is still the site's PostHog: the cookieless instance for
+        visitors without analytics consent (`posthog.client.ts`), and the
+        server-side `sollicitatie_ontvangen`. Both check the host themselves
+        and only report from bijlesbeta.nl, so unlike `posthogKey` this can
+        carry a default without staging leaking into the live numbers. Set
+        `NUXT_PUBLIC_POSTHOG_COOKIELESS_KEY` empty to switch both off.
+      */
+      posthogCookielessKey: 'phc_TGiDkGpIEBdPne0TlEhlbO5YTlccwka53zQGnwSXKeL',
       posthogApiHost: 'https://eu.i.posthog.com',
       posthogUiHost: 'https://eu.posthog.com',
     },

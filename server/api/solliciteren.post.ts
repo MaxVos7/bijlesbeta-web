@@ -42,6 +42,9 @@ const ALLOWED_CV_TYPES = [
 ]
 const MAX_CV_BYTES = 10 * 1024 * 1024
 
+/** UTM parameters `ApplicationForm` passes along from the page's own URL. */
+const CAMPAIGN_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const
+
 function invalid(message: string): never {
   throw createError({ statusCode: 422, statusMessage: 'Validation failed', data: { message } })
 }
@@ -79,6 +82,18 @@ export default defineEventHandler(async (event) => {
   }
 
   const { website, ...v } = body.data
+
+  /*
+    The campaign the applicant arrived on, when the form found one in its URL.
+    Not part of the schema — it is for the analytics event only and never
+    reaches the portal or the office — so it is read off the raw fields,
+    clamped, and dropped when absent.
+  */
+  const campaign: Record<string, string> = {}
+  for (const key of CAMPAIGN_KEYS) {
+    const value = fields[key]
+    if (typeof value === 'string' && value.trim()) campaign[key] = value.trim().slice(0, 200)
+  }
 
   // Silently accept honeypot hits so bots get no signal.
   if (isSpam({ website })) {
@@ -165,6 +180,23 @@ export default defineEventHandler(async (event) => {
   const result = deliveryResult(handoff, delivered,
     'We konden je aanmelding niet versturen. Mail je CV en motivatie naar ons, dan pakken we het direct op.',
   )
+
+  /*
+    The conversion, counted here and not only in the browser — see
+    `captureServerEvent`. On every application that passed validation,
+    including one that reached nobody (`aangekomen: false`), so a failure is
+    visible too. Not on a honeypot hit, which returned above. Only the shape of
+    the submission: the subject labels are our own checkbox options.
+  */
+  captureServerEvent(event, 'sollicitatie_ontvangen', {
+    aangekomen: result.ok,
+    portaal_verwerkt: handoff.ok,
+    kantoor_gemaild: delivered,
+    vakken: v.subjects,
+    vakken_aantal: v.subjects.length,
+    kennismaking: intake ? (intake.forVisitor.booked ? 'geboekt' : 'niet_geboekt') : 'geen',
+    ...campaign,
+  })
 
   // Only on a submission that arrived: there is no appointment to talk about
   // on one that reached nobody.
