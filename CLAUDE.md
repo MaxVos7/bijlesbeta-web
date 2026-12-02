@@ -318,8 +318,8 @@ step.
 ### Picking a draft up again
 
 A visitor who leaves the wizard halfway is written to once by the portal
-(`signup-drafts:remind` in `../bijlesbeta`: a mail and a WhatsApp message, an
-hour after the draft was last touched). The link in both is
+(`signup-drafts:remind` in `../bijlesbeta`: a mail and a WhatsApp message, about
+fifteen minutes after the draft was last touched). The link in both is
 `/api/aanmelding-verder/<token>`.
 
 - **The token is never in a page address.** It is all it takes to read the
