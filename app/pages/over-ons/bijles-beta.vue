@@ -19,7 +19,7 @@ useSeo({
          on `/over-ons` the comparison above them does. -->
     <div class="h-20 bg-white" />
 
-    <OverOnsBlocks />
+    <OverOnsBlocks photo-first />
 
     <ComparisonTable />
 
