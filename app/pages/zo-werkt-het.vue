@@ -103,12 +103,6 @@ useSeo({
           >
             <img :src="step.icon" alt="" class="h-[50px] w-[50px] object-contain object-left">
             <div>
-              <!-- Who is involved in this step. -->
-              <p
-                class="mb-2 inline-block rounded-btn border border-line-ink bg-linen px-2 py-0.5 text-[12px] leading-[18px] font-semibold text-ink-800"
-              >
-                {{ step.who }}
-              </p>
               <h3 class="mb-2.5 text-[19px] leading-[26px] max-md:text-base">{{ step.title }}</h3>
               <p class="text-[13px]">{{ step.body }}</p>
             </div>

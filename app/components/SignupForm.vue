@@ -289,6 +289,18 @@ function stepOf(name: SignupTextKey | 'subjects'): number | null {
 
 const consentMissing = computed(() => isLastStep.value && !values.consent)
 
+/*
+  The first step already saves a draft, so it asks for the privacy consent
+  itself rather than leaving that to the last step. Not one of `SignupValues`:
+  it is not an answer and is never sent — it only holds `Volgende` back. A
+  visitor handed over by the proefles block starts on step 2 and meets this
+  box only if they go back.
+*/
+const privacyAccepted = ref(false)
+const privacyMissing = computed(
+  () => currentStep.value.id === 'gegevens' && !privacyAccepted.value,
+)
+
 /**
  * Changing level or school year swaps which Bijlesvakken are offered. Anything
  * ticked in the previous set has to go, or the visitor submits a subject that
@@ -366,7 +378,7 @@ async function lookupAddress() {
 }
 
 async function advance() {
-  if (invalid.value.length > 0 || consentMissing.value) {
+  if (invalid.value.length > 0 || consentMissing.value || privacyMissing.value) {
     showError.value = true
     await focusFirstInvalid()
     return
@@ -472,7 +484,9 @@ async function focusFirstInvalid() {
   const target = invalid.value[0]
   const id = target
     ? fieldId(target.kind === 'name' ? target.parts[0]!.name : target.name)
-    : 'signup-consent'
+    : privacyMissing.value
+      ? 'signup-privacy'
+      : 'signup-consent'
   document.getElementById(id)?.focus()
 }
 
@@ -802,6 +816,37 @@ async function submit() {
         <p v-if="showTravelWarning" class="text-[13px] leading-[18.6px] text-danger">
           {{ signupCopy.travelWarning }}
         </p>
+
+        <div v-if="currentStep.id === 'gegevens'">
+          <label class="group flex cursor-pointer items-start">
+            <input id="signup-privacy" v-model="privacyAccepted" class="sr-only" type="checkbox">
+            <span
+              class="mt-0.5 flex h-5 w-5 flex-none items-center justify-center border border-field-line bg-white text-ink-900 shadow-field transition group-has-[:checked]:border-accent-500 group-has-[:checked]:bg-accent-500 group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-accent-500"
+            >
+              <svg
+                class="h-3 w-3 opacity-0 group-has-[:checked]:opacity-100"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12l6 6L20 6" />
+              </svg>
+            </span>
+            <span class="ml-3 font-display text-[14px] leading-5 text-field-label">
+              {{ signupCopy.privacyPrefix }}
+              <NuxtLink to="/privacy" target="_blank" rel="noopener" class="border-b border-ink-900">
+                {{ signupCopy.privacyLink }}
+              </NuxtLink>.<span class="field-required">{{ signupCopy.requiredMark }}</span>
+            </span>
+          </label>
+          <p v-if="showError && privacyMissing" class="field-error" role="alert">
+            {{ signupCopy.fieldRequired }}
+          </p>
+        </div>
 
         <div v-if="isLastStep">
           <label class="group flex cursor-pointer items-start">

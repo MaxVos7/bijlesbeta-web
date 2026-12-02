@@ -677,15 +677,27 @@ depart from parity with the old site, so don't measure them back:
   "100% gratis" reassurance line, and the saving reads "t.o.v. losse lessen".
 - **The `/tarieven` hero photo no longer hangs past its band.** It takes the
   same 550px crop as `/zo-werkt-het`.
-- **"Een pakket in het kort" is gone from `/zo-werkt-het`**, and each step
-  names who is involved (`who`).
-- **`/contact` has no opening hours**; `contactPage.reachability` replaces
-  them. The footer and the campaign pages still show the hours.
+- **"Een pakket in het kort" is gone from `/zo-werkt-het`.** The steps briefly
+  carried a who-is-involved label; it was tried and removed, so don't add it
+  back.
+- **`/contact` has no opening hours**; `contactPage.reachability` (phone and
+  WhatsApp only) replaces them. The footer and the campaign pages still show the hours.
 - **The privacy consent is a link** in `ContactForm` and `LeadForm`.
+- **The aanmeldwizard asks for the privacy consent on step 1**, because that
+  step already saves a draft. It is a local ref in `SignupForm`, not one of
+  `SignupValues`: it is never sent and only holds `Volgende` back. A visitor
+  handed over by `LeadForm` starts on step 2 and does not meet it; the consent
+  on the last step is unchanged.
+- **On `/over-ons/bijles-beta` the comparison sits below the two blocks**, the
+  reverse of `/over-ons`.
+- **`/docent-worden` shows `contact.email`**, not the applications address;
+  `/api/solliciteren` still mails `NUXT_APPLICATIONS_EMAIL`.
 - **`stats` carries an optional `note`** under a number's label.
 
-Still waiting on artwork: a sharper photo for `/over-ons`, the "boeken bij de
-voordeur" photo for `/tarieven`, and a photo of Max for `/contact`.
+Still waiting on artwork: a sharper hero photo for `/over-ons` and the "boeken
+bij de voordeur" photo for `/tarieven`. The photo of Max on `/contact` was
+dropped. `persoonlijk-contact.webp` and `teamuitje-2025.webp` were supplied at
+1024px and 1500px wide, so both are soft on a retina screen.
 
 ## Design work
 
@@ -1123,7 +1135,8 @@ CV") under a `Stap 1 van 3` progress bar; the third step is the bedankt page.
 It is still one `<form>` and one POST: `Volgende` runs the full check and
 holds the applicant back only on the first step's answers, and a final submit
 that fails on a first-step answer returns there so the error is on screen.
-"Ik ken jullie via" is a choice list (`werkenBij.apply.heardFromOptions`) that
+The kennismaking question is on the second step, to keep the first short; the
+privacy consent stays on the first. "Ik ken jullie via" is a choice list (`werkenBij.apply.heardFromOptions`) that
 starts on its first option; the portal still receives it as `known_via` text.
 
 Its layout is measured against `post-45.css` rather than designed, so a few

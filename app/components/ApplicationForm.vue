@@ -52,7 +52,6 @@ const STEP_ONE = new Set([
   'study',
   'postalCode',
   'houseNumber',
-  'intakeEventId',
   'privacy',
 ])
 
@@ -504,64 +503,6 @@ async function submit() {
           </div>
         </div>
 
-        <!--
-          Kennismaking. Only while the portal has times on offer. Radios rather
-          than a select, so a taken hour stays visible as taken instead of
-          silently missing from a list.
-        -->
-        <fieldset v-if="intake.slots.length">
-          <legend class="field-label mb-1.5">{{ werkenBij.apply.intake.label }}</legend>
-          <p class="mb-3 text-[12.5px] leading-relaxed text-ink-500">
-            {{ intakeAllFull ? werkenBij.apply.intake.allFull : werkenBij.apply.intake.intro }}
-          </p>
-
-          <div v-for="group in intakeDays" :key="group.day" class="mb-3">
-            <p class="mb-2 text-[13.5px] font-semibold first-letter:uppercase">{{ group.day }}</p>
-            <div class="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
-              <label
-                v-for="slot in group.slots"
-                :key="slot.id"
-                class="flex items-center gap-2.5 rounded-field border px-3 py-2.5 text-[13.5px]"
-                :class="
-                  slot.full
-                    ? 'border-line-ink bg-linen text-ink-500'
-                    : form.intakeEventId === String(slot.id)
-                      ? 'border-accent-500 bg-white'
-                      : 'border-line-ink bg-white'
-                "
-              >
-                <input
-                  v-model="form.intakeEventId"
-                  type="radio"
-                  name="kennismaking"
-                  :value="String(slot.id)"
-                  :disabled="slot.full"
-                  class="h-5 w-5 flex-none accent-accent-500"
-                >
-                <span>
-                  {{ intakeHours(slot) }}
-                  <span v-if="slot.full" class="block text-[12px]">{{ werkenBij.apply.intake.full }}</span>
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <label v-if="!intakeAllFull" class="flex items-start gap-2.5 text-[13.5px]">
-            <input
-              v-model="form.intakeEventId"
-              type="radio"
-              name="kennismaking"
-              value=""
-              class="h-5 w-5 flex-none accent-accent-500"
-            >
-            <span>
-              {{ werkenBij.apply.intake.none }}
-              <span class="block text-[12.5px] text-ink-500">{{ werkenBij.apply.intake.noneHint }}</span>
-            </span>
-          </label>
-          <p v-if="errors.intakeEventId" class="field-error">{{ errors.intakeEventId }}</p>
-        </fieldset>
-
         <div>
           <label class="flex items-start gap-3 text-[13.5px] leading-normal">
             <input
@@ -700,6 +641,64 @@ async function submit() {
           </select>
           <p v-if="errors.heardFrom" class="field-error">{{ errors.heardFrom }}</p>
         </div>
+
+        <!--
+          Kennismaking. Only while the portal has times on offer. Radios rather
+          than a select, so a taken hour stays visible as taken instead of
+          silently missing from a list.
+        -->
+        <fieldset v-if="intake.slots.length">
+          <legend class="field-label mb-1.5">{{ werkenBij.apply.intake.label }}</legend>
+          <p class="mb-3 text-[12.5px] leading-relaxed text-ink-500">
+            {{ intakeAllFull ? werkenBij.apply.intake.allFull : werkenBij.apply.intake.intro }}
+          </p>
+
+          <div v-for="group in intakeDays" :key="group.day" class="mb-3">
+            <p class="mb-2 text-[13.5px] font-semibold first-letter:uppercase">{{ group.day }}</p>
+            <div class="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+              <label
+                v-for="slot in group.slots"
+                :key="slot.id"
+                class="flex items-center gap-2.5 rounded-field border px-3 py-2.5 text-[13.5px]"
+                :class="
+                  slot.full
+                    ? 'border-line-ink bg-linen text-ink-500'
+                    : form.intakeEventId === String(slot.id)
+                      ? 'border-accent-500 bg-white'
+                      : 'border-line-ink bg-white'
+                "
+              >
+                <input
+                  v-model="form.intakeEventId"
+                  type="radio"
+                  name="kennismaking"
+                  :value="String(slot.id)"
+                  :disabled="slot.full"
+                  class="h-5 w-5 flex-none accent-accent-500"
+                >
+                <span>
+                  {{ intakeHours(slot) }}
+                  <span v-if="slot.full" class="block text-[12px]">{{ werkenBij.apply.intake.full }}</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <label v-if="!intakeAllFull" class="flex items-start gap-2.5 text-[13.5px]">
+            <input
+              v-model="form.intakeEventId"
+              type="radio"
+              name="kennismaking"
+              value=""
+              class="h-5 w-5 flex-none accent-accent-500"
+            >
+            <span>
+              {{ werkenBij.apply.intake.none }}
+              <span class="block text-[12.5px] text-ink-500">{{ werkenBij.apply.intake.noneHint }}</span>
+            </span>
+          </label>
+          <p v-if="errors.intakeEventId" class="field-error">{{ errors.intakeEventId }}</p>
+        </fieldset>
       </div>
 
       <div aria-hidden="true" class="absolute left-[-9999px]">

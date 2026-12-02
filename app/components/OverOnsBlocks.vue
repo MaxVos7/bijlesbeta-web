@@ -3,9 +3,17 @@ import { overOnsBlocks } from '~/data/site'
 
 /**
  * "Persoonlijk contact" and "Vlot en efficiënt" — the two photo-and-copy
- * blocks under the comparison, shared by `/over-ons` and
- * `/over-ons/bijles-beta`.
+ * blocks, shared by `/over-ons` and `/over-ons/bijles-beta`.
+ *
+ * The photographs alternate sides. `photoFirst` decides which side the first
+ * one takes: on `/over-ons/bijles-beta` the blocks follow the hero directly,
+ * whose picture is on the right, so the first photo there goes left — two
+ * pictures never stack on the same side.
  */
+const props = withDefaults(defineProps<{ photoFirst?: boolean }>(), { photoFirst: false })
+
+/** Whether block `index` shows its photograph before its copy. */
+const photoLeads = (index: number) => (index % 2 === 1) !== props.photoFirst
 </script>
 
 <template>
@@ -19,7 +27,7 @@ import { overOnsBlocks } from '~/data/site'
         class="mx-auto grid max-w-[1400px] items-center gap-[clamp(30px,4.5vw,56px)] [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]"
       >
         <img
-          v-if="index % 2 === 1"
+          v-if="photoLeads(index)"
           :src="block.image"
           :alt="block.alt"
           class="block aspect-[16/10] w-full min-w-0 rounded-tile object-cover"
@@ -35,7 +43,7 @@ import { overOnsBlocks } from '~/data/site'
         </div>
 
         <img
-          v-if="index % 2 === 0"
+          v-if="!photoLeads(index)"
           :src="block.image"
           :alt="block.alt"
           class="block aspect-[16/10] w-full min-w-0 rounded-tile object-cover"

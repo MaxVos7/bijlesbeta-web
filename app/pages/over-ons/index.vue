@@ -84,9 +84,9 @@ const storyQuote = computed(() => {
              pulled up to where the team stands rather than centred on the
              shuffleboard table. -->
         <img
-          src="/img/teamuitje.webp"
+          src="/img/teamuitje-2025.webp"
           alt="Het team van Bijles Bèta tijdens het teamuitje"
-          class="block aspect-[16/5] w-full object-cover object-[center_12%]"
+          class="block aspect-[16/5] w-full object-cover object-[center_38%]"
           loading="lazy"
         >
         <span
