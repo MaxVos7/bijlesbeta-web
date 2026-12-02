@@ -121,11 +121,22 @@ export function useSignupDraft() {
     ])
   }
 
+  /**
+   * A visitor back from the reminder: their own draft, by the token the portal
+   * handed back with it. From here on the wizard saves into that draft, as it
+   * would have had the visitor never left. A save still queued for an earlier
+   * draft must not overwrite it, hence the generation.
+   */
+  function resume(resumed: string) {
+    generation++
+    token.value = resumed
+  }
+
   /** The draft is finished: the next aanmelding starts a new one. */
   function reset() {
     generation++
     token.value = null
   }
 
-  return { token, saveLead, saveStep, settled, reset }
+  return { token, saveLead, saveStep, settled, resume, reset }
 }

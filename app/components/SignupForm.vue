@@ -59,7 +59,68 @@ const draft = useSignupDraft()
 */
 const cameFromLeadForm = handoff !== null
 
-onMounted(() => analytics.aanmeldingGestart({ prefill: cameFromLeadForm }))
+/*
+  A visitor back from the reminder (`/api/aanmelding-verder/<token>` redirects
+  here with `?verder=1`). Their draft is fetched once, by a cookie that route
+  set — the token itself is never in this page's address — and the wizard is
+  put back as they left it: every answer they had given, on the first step
+  they had not cleared yet.
+
+  The form is not shown until that has been settled, so nobody starts typing
+  into an empty first step that is about to be replaced. A link that no longer
+  leads to an open draft simply ends in the empty wizard.
+*/
+const resuming = ref(!handoff && query.verder !== undefined)
+
+function restore(saved: { token: string, lastStep: number, form: Record<string, unknown> }) {
+  const blank = emptySignupValues()
+
+  for (const name of Object.keys(blank) as (keyof SignupValues)[]) {
+    // Neither is an answer: the consent is given on the last step, each time.
+    if (name === 'consent' || name === 'website') continue
+
+    const value = saved.form[name]
+
+    if (name === 'subjects') {
+      if (Array.isArray(value)) {
+        values.subjects = value.filter((item): item is string => typeof item === 'string')
+      }
+      continue
+    }
+
+    if (typeof value === 'string') values[name] = value.slice(0, SIGNUP_MAX[name])
+  }
+
+  draft.resume(saved.token)
+
+  /*
+    The step after the last one cleared. The proefles block counts as the
+    first step (see above), so a draft that holds its answers never lands on
+    step 1 — but one with nothing to show for itself does. Anything an earlier
+    step would still refuse is caught before the submit, as it always is.
+  */
+  const hasFirstStep = filled('contactFirstName') && filled('studentPhone')
+  step.value = hasFirstStep ? Math.min(totalSteps, Math.max(2, saved.lastStep + 1)) : 1
+}
+
+onMounted(async () => {
+  analytics.aanmeldingGestart({ prefill: cameFromLeadForm, hervat: resuming.value })
+
+  if (!resuming.value) return
+
+  try {
+    const { draft: saved } = await $fetch('/api/aanmelding-concept')
+    if (saved) restore(saved)
+  }
+  catch {
+    // Nothing to restore from; the empty wizard is still the right page.
+  }
+  finally {
+    resuming.value = false
+    await nextTick()
+    heading.value?.focus()
+  }
+})
 
 /* A campaign's own heading, when its proefles block sent the visitor here.
    Read once, like the prefill; an unknown `actie` keeps the usual heading. */
@@ -535,7 +596,10 @@ async function submit() {
          The four steps are still followable from `aanmelding_stap_voltooid`,
          which is what the funnel reads anyway. The confirmation is not here:
          a successful submit navigates to `/aanmelden/bedankt/`. -->
-    <form class="ph-no-capture" novalidate @submit.prevent="advance">
+    <p v-if="resuming" class="py-10 text-center text-[15px] leading-[22.5px] text-ink-700" role="status">
+      {{ signupCopy.resuming }}
+    </p>
+    <form v-else class="ph-no-capture" novalidate @submit.prevent="advance">
       <!--
         The progress block is only as wide as its own label on the live form —
         a 78px bar, not a full-width one — so the wrapper is sized to content.

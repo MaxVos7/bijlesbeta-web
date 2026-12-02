@@ -410,10 +410,14 @@ export function useAnalytics() {
      * does a visitor handed over by the proefles block finish more often than
      * one who arrived at the wizard directly.
      */
-    aanmeldingGestart(opts: { prefill: boolean }) {
+    aanmeldingGestart(opts: { prefill: boolean, hervat?: boolean }) {
       capture('aanmelding_gestart', {
         prefill: opts.prefill,
-        bron: opts.prefill ? 'leadform' : 'direct',
+        // `herinnering`: back through the link in the reminder, to a draft
+        // they had left. Counted apart, or every returning visitor would read
+        // as a second, fresh start in the funnel.
+        bron: opts.hervat ? 'herinnering' : opts.prefill ? 'leadform' : 'direct',
+        hervat: Boolean(opts.hervat),
       })
     },
 

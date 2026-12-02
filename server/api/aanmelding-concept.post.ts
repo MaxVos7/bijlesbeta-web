@@ -56,12 +56,23 @@ export default defineEventHandler(async (event) => {
 
   if (isSpam({ website })) return { ok: true as const, token: null }
 
+  // The honeypot rides along in `answers`; it is not one of them.
+  const { website: _honeypot, ...form } = answers as Record<string, unknown>
+
   const saved = await postToPortal(event, '/external-signup-draft', {
     token,
     step,
     step_name: stepName,
     source,
     ...draftPayload(answers as Partial<SignupAnswers>),
+    /*
+      The answers as the wizard holds them, next to what they map onto. The
+      mapping only goes one way — six answers end up in `location_indication`
+      and the two halves of the name in one string — so this is what the
+      wizard is given back when the visitor returns through the reminder.
+      See `aanmelding-concept.get.ts`.
+    */
+    form,
   })
 
   // A token only means something if the portal handed it out.

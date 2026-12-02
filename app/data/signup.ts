@@ -660,6 +660,8 @@ export const signupCopy = {
   back: 'Vorige',
   submit: 'Aanmelden',
   submitting: 'Versturen…',
+  /** While a returning visitor's saved answers are fetched. */
+  resuming: 'We halen je aanmelding erbij…',
   invalid: 'Vul de verplichte velden in om verder te gaan.',
   /** Shown under the individual field, as Gravity Forms does. */
   fieldRequired: 'Dit veld is verplicht.',
