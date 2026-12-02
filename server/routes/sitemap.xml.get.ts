@@ -18,6 +18,8 @@ import { landings, landingPath } from '~/data/landings'
 const STATIC_PATHS = [
   '/',
   '/over-ons',
+  '/over-ons/bijles-beta',
+  '/over-ons/onze-docenten',
   '/het-bedrijf',
   '/zo-werkt-het',
   '/tarieven',

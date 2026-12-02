@@ -337,7 +337,12 @@ async function submit() {
             class="h-5 w-5 flex-none rounded-field accent-accent-500"
             :aria-invalid="Boolean(errors.privacy)"
           >
-          <span>{{ copy.privacy }}<span class="text-danger">{{ copy.privacyRequired }}</span></span>
+          <span>
+            {{ copy.privacyPrefix }}
+            <NuxtLink to="/privacy" class="underline">{{ copy.privacyLink }}</NuxtLink>.<span
+              class="text-danger"
+            >{{ copy.privacyRequired }}</span>
+          </span>
         </label>
         <p v-if="errors.privacy" class="field-error">{{ errors.privacy }}</p>
       </template>

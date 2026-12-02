@@ -1,7 +1,19 @@
 <script setup lang="ts">
 import type { Tutor } from '~/data/tutors'
 
-withDefaults(defineProps<{ tutor: Pick<Tutor, 'slug' | 'name' | 'study' | 'photo'>; showArrow?: boolean }>(), { showArrow: true })
+const props = withDefaults(
+  defineProps<{
+    tutor: Pick<Tutor, 'slug' | 'name' | 'study' | 'photo'>
+    showArrow?: boolean
+    /** Shows the first name only, as on `/over-ons/onze-docenten`. */
+    firstNameOnly?: boolean
+  }>(),
+  { showArrow: true, firstNameOnly: false },
+)
+
+const displayName = computed(() =>
+  props.firstNameOnly ? tutorFirstName(props.tutor.name) : props.tutor.name,
+)
 </script>
 
 <!--
@@ -19,14 +31,14 @@ withDefaults(defineProps<{ tutor: Pick<Tutor, 'slug' | 'name' | 'study' | 'photo
   >
     <img
       :src="tutor.photo"
-      :alt="tutor.name"
+      :alt="displayName"
       class="block h-[300px] w-full rounded-field bg-sand object-cover object-center"
       loading="lazy"
     >
     <div class="flex items-center justify-between gap-3 px-2 pb-2">
       <div class="min-w-0">
         <p class="text-[16px] leading-[26px] font-bold tracking-[-0.01em] text-ink-850">
-          {{ tutor.name }}
+          {{ displayName }}
         </p>
         <p class="text-[13px] leading-[1.35] text-ink-600">{{ tutor.study }}</p>
       </div>

@@ -11,13 +11,11 @@ useSeo({
 <template>
   <div>
     <!--
-      The hero sits on the page's own parchment, not on a ground of its own,
-      and its photograph runs 700px tall from the very top of the band — past
-      the bottom of the band and through the two spacer strips below it. That
-      overlap is why the section is `relative z-10`: the white bands come
-      later in the document and would otherwise paint over the picture.
+      The hero sits on the page's own parchment, not on a ground of its own.
+      Its photograph used to run 700px tall and hang past the bottom of the
+      band; it now takes the same in-flow crop as `/zo-werkt-het`.
     -->
-    <section class="relative z-10 px-[clamp(16px,4vw,40px)]">
+    <section class="px-[clamp(16px,4vw,40px)]">
       <div
         class="mx-auto grid max-w-[1100px] gap-x-[100px] gap-y-8 max-desk:grid-cols-1 desk:grid-cols-2"
       >
@@ -43,11 +41,13 @@ useSeo({
           <CtaNote class="mt-3.5" />
         </div>
 
-        <div class="relative min-w-0">
+        <!-- The same flat 550px crop from the top as on `/zo-werkt-het`, so
+             the two heroes carry their photograph in one place and size. -->
+        <div class="min-w-0">
           <img
             src="/img/fiets.webp"
             alt="Docent op de fiets in Groningen"
-            class="block w-full rounded-panel object-cover max-desk:aspect-[5/7] desk:absolute desk:inset-x-0 desk:top-0 desk:h-[700px]"
+            class="block h-[550px] w-full rounded-panel object-cover object-top"
           >
         </div>
       </div>

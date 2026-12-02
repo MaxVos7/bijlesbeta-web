@@ -102,15 +102,9 @@ useSeo({
           <!-- Elementor wraps these two onto separate lines below 768px and
                leaves the rule hanging; ours drops it instead. -->
           <div class="flex flex-col gap-4 text-[16px] leading-[24px] md:flex-row md:gap-3">
-            <div class="flex-1 md:border-r md:border-black/10">
-              <p class="font-bold">{{ contactPage.openingHoursTitle }}</p>
-              <div class="grid justify-start gap-x-[18px] [grid-template-columns:auto_auto]">
-                <template v-for="row in contact.openingHoursRows" :key="row.days">
-                  <span>{{ row.days }}</span><span>{{ row.hours }}</span>
-                </template>
-              </div>
+            <div class="flex-1 md:border-r md:border-black/10 md:pr-3">
+              <p>{{ contactPage.reachability }}</p>
             </div>
-
             <div class="flex-1">
               <p class="font-bold">Bijles Bèta</p>
               <p>

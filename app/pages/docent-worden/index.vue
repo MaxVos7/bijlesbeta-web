@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { contact, werkenBij } from '~/data/site'
 
-// The hero opens on the dark ink band, so the sticky header strip follows it up.
-definePageMeta({ headerGround: 'ink' })
-
 useSeo({
   title: 'Docent worden',
   description:
@@ -14,53 +11,37 @@ useSeo({
 <template>
   <div>
     <!--
-      Hero. Measured off post-45.css rather than designed: a 1100px band on the
-      deep ink, split 50/50 with a 100px gutter, the text column padded 72px
-      over 92px. The live band also carries 192px of top padding because its
-      header floats over it; ours sits in flow, so that padding lives in the
-      header strip instead.
+      Hero. It used to open on the deep ink band, measured off post-45.css; it
+      now sits on the page's own parchment like every other page, so the copy
+      takes the ink tones and the CTA is the ordinary amber one. The geometry
+      is unchanged: a 1100px band split 50/50 on a 100px gutter.
     -->
-    <section id="top" class="bg-ink-900 px-[clamp(16px,4vw,40px)]">
+    <section id="top" class="px-[clamp(16px,4vw,40px)]">
       <div
         class="mx-auto grid max-w-[1100px] gap-5 pb-20 md:grid-cols-2 md:gap-[100px] md:pb-0"
       >
-        <div class="flex min-w-0 flex-col justify-center pt-[72px] md:pb-[92px]">
-          <RatingLine tone="inverse" />
+        <div class="flex min-w-0 flex-col justify-center pt-[52px] md:pb-[92px]">
+          <RatingLine />
 
-          <h1
-            class="mt-4 mb-1 text-[26px] leading-[1.2] text-white md:text-[32px] md:leading-[44px]"
-          >
+          <h1 class="mt-4 mb-1 text-[26px] leading-[1.2] md:text-[32px] md:leading-[44px]">
             {{ werkenBij.hero.title }}
           </h1>
-          <p class="max-w-[46ch] text-[16px] leading-[28px] text-white text-pretty">
+          <p class="max-w-[46ch] text-[16px] leading-[28px] text-pretty">
             {{ werkenBij.hero.intro }}
           </p>
 
-          <CheckList
-            :items="werkenBij.hero.promises"
-            tone="inverse"
-            class="mt-3 mb-6 font-semibold"
-          />
+          <CheckList :items="werkenBij.hero.promises" class="mt-3 mb-6" />
 
-          <!--
-            Not `btn-primary`: this one CTA inverts on the dark band — parchment
-            with a hairline, stepping to the amber on hover, which is the live
-            button exactly (20px/24px padding on `btn`'s 11px leading).
-          -->
-          <a
-            href="#aanmelden"
-            class="btn self-start border border-black/20 bg-parchment px-6 py-5 text-ink-900 hover:bg-brand-500 hover:text-ink-900"
-          >
-            {{ werkenBij.hero.cta }} <span class="text-lg leading-[11px]" aria-hidden="true">→</span>
+          <a href="#aanmelden" class="btn-primary btn-lg self-start">
+            {{ werkenBij.hero.cta }} <BtnArrow />
           </a>
-          <CtaNote :text="werkenBij.hero.reassurance" tone="inverse" class="mt-3" />
         </div>
 
         <div class="flex min-w-0 flex-col justify-center">
           <img
             :src="werkenBij.hero.image"
             :alt="werkenBij.hero.imageAlt"
-            class="mx-auto block h-auto w-full max-w-[474px] md:max-h-[510px]"
+            class="mx-auto block h-auto w-full max-w-[474px] rounded-panel md:max-h-[510px]"
             width="474"
             height="510"
           >
@@ -149,6 +130,9 @@ useSeo({
             </div>
           </article>
         </div>
+        <p class="mt-7 text-center font-display text-[17px] leading-[26px] font-bold">
+          {{ werkenBij.requirementsIntro.note }}
+        </p>
       </div>
     </section>
 
@@ -161,20 +145,25 @@ useSeo({
       class="scroll-mt-24 bg-parchment px-5 py-20 md:px-10"
     >
       <div
-        class="mx-auto grid max-w-[1100px] gap-10 md:grid-cols-[34fr_66fr] md:gap-[63px]"
+        class="mx-auto grid max-w-[1100px] items-start gap-10 md:grid-cols-[34fr_66fr] md:gap-[63px]"
       >
-        <div class="flex min-w-0 flex-col justify-center py-9">
-          <p class="kicker text-[19px]">{{ werkenBij.apply.kicker }}</p>
-          <h2 class="mb-1 text-[26px] leading-[1.2] tracking-[-0.03em] md:text-[32px] md:leading-[44px]">
+        <div class="flex min-w-0 flex-col py-9">
+          <p class="kicker mb-2 text-[19px]">{{ werkenBij.apply.kicker }}</p>
+          <h2 class="mb-2 text-[26px] leading-[1.2] tracking-[-0.03em] md:text-[32px] md:leading-[44px]">
             {{ werkenBij.apply.title }}
           </h2>
           <p class="max-w-[44ch] text-[14px] leading-[1.75] text-ink-600 text-pretty">
             {{ werkenBij.apply.body }}
           </p>
 
+          <h3 class="mt-6 mb-2.5 text-[19px] leading-[26px] tracking-[-0.01em]">
+            {{ werkenBij.apply.reasonsTitle }}
+          </h3>
+          <CheckList :items="werkenBij.apply.reasons" />
+
           <a
             :href="contact.applicationsEmailHref"
-            class="mt-3 inline-flex items-center gap-3 self-start text-[17px] font-semibold text-ink-900 hover:text-accent-500"
+            class="mt-6 inline-flex items-center gap-3 self-start text-[17px] font-semibold text-ink-900 hover:text-accent-500"
           >
             <span
               class="inline-flex h-8 w-8 flex-none items-center justify-center rounded-field bg-accent-500/15 p-2"

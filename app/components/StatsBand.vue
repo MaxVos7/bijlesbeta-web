@@ -85,6 +85,7 @@ onBeforeUnmount(() => {
             {{ displayed[index] }}{{ stat.suffix }}
           </p>
           <p class="text-[15px] leading-[37.5px] font-semibold text-ink-800">{{ stat.label }}</p>
+          <p v-if="stat.note" class="text-[13px] leading-[1.4] text-ink-700">{{ stat.note }}</p>
         </div>
       </div>
     </div>

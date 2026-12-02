@@ -657,6 +657,36 @@ no user state, so the only identity it ever handles is what somebody just typed
 into a form, and none of that may become a `distinct_id`. The hook exists for
 the day `/api/aanmelden` passes back the account id the portal creates.
 
+## The December 2026 content pass
+
+A round of changes agreed with the office ("Website-aanpassingen Bijles
+Bèta"), built in a Claude Design canvas first. Several of them knowingly
+depart from parity with the old site, so don't measure them back:
+
+- **Over ons is a dropdown.** `nav` items may carry `children`; `SiteHeader`
+  opens them on hover and focus with CSS only, and lists them indented in the
+  mobile menu. `/over-ons` itself is unchanged and still the indexed page;
+  `/over-ons/bijles-beta` (comparison plus the two blocks) and
+  `/over-ons/onze-docenten` (every docent, first name only) are new and in
+  `STATIC_PATHS`. `OverOnsHero` and `OverOnsBlocks` are shared between them.
+- **First names only on Onze docenten** (`TutorCard`'s `firstNameOnly`,
+  `tutorFirstName`). The profile pages and `/over-ons` keep the full name.
+- **The proefles block has no kicker.** `TrialCta` prints one only when a
+  campaign page passes it in `copy`.
+- **Package cards end on the period total** (`periodTotal`), not on the
+  "100% gratis" reassurance line, and the saving reads "t.o.v. losse lessen".
+- **The `/tarieven` hero photo no longer hangs past its band.** It takes the
+  same 550px crop as `/zo-werkt-het`.
+- **"Een pakket in het kort" is gone from `/zo-werkt-het`**, and each step
+  names who is involved (`who`).
+- **`/contact` has no opening hours**; `contactPage.reachability` replaces
+  them. The footer and the campaign pages still show the hours.
+- **The privacy consent is a link** in `ContactForm` and `LeadForm`.
+- **`stats` carries an optional `note`** under a number's label.
+
+Still waiting on artwork: a sharper photo for `/over-ons`, the "boeken bij de
+voordeur" photo for `/tarieven`, and a photo of Max for `/contact`.
+
 ## Design work
 
 The design is applied to `/`, `/over-ons`, `/tarieven`, `/aanmelden`,
@@ -1071,11 +1101,13 @@ live page's numbers and shouldn't be tidied:
   split on 12px, the message box is a flat 192px, and the submit button is
   full-width at 16px padding on a 15px leading, so it reads 49px.
 
-`/docent-worden` opens on a dark `ink-900` hero band rather than the usual cream
-one, so `SiteHeader` reads a `headerGround` route meta (set via
-`definePageMeta`) to darken the sticky strip instead of leaving it clear —
-see `app/types/route-meta.d.ts`. `RatingLine` has a matching `inverse` tone
-for use on that band. The application form is its own `ApplicationForm`
+`/docent-worden` used to open on a dark `ink-900` hero band. It now sits on the
+page's parchment like every other page — a deliberate departure from the live
+page, asked for in the December 2026 content pass (see below) — so its copy
+takes the ink tones and its CTA is the ordinary `btn-primary btn-lg`.
+`SiteHeader` still reads a `headerGround` route meta for a page whose hero
+opens dark (see `app/types/route-meta.d.ts`), but no page sets it now, and
+`RatingLine` keeps its `inverse` tone for the landings. The application form is its own `ApplicationForm`
 component, not a `ContactForm` variant, since it collects a different shape
 of answers; it still posts through `/api/contact` with a fixed subject.
 
@@ -1085,6 +1117,14 @@ On success the form navigates to `/docent-worden/bedankt/` — a page, like
 travels there in `useApplicationHandoff` (shared state, never the URL). It
 offers only the e-mail address: a WhatsApp or phone link would push
 `contact_click`, and Meta's Lead tag would count the applicant as a customer.
+
+`ApplicationForm` is cut in two visible steps ("Over jou", then "Motivatie en
+CV") under a `Stap 1 van 3` progress bar; the third step is the bedankt page.
+It is still one `<form>` and one POST: `Volgende` runs the full check and
+holds the applicant back only on the first step's answers, and a final submit
+that fails on a first-step answer returns there so the error is on screen.
+"Ik ken jullie via" is a choice list (`werkenBij.apply.heardFromOptions`) that
+starts on its first option; the portal still receives it as `known_via` text.
 
 Its layout is measured against `post-45.css` rather than designed, so a few
 things there are the live site's and shouldn't be tidied:
@@ -1096,8 +1136,6 @@ things there are the live site's and shouldn't be tidied:
   `parchment`, not `sand`. The live hero also carries
   192px of top padding because its header floats over the band — ours is in
   flow, so that space lives in the header strip instead.
-- **The hero CTA is not `btn-primary`.** It inverts on the dark band: parchment
-  with a `black/20` hairline, stepping to the amber on hover.
 - **The requirement cards round on 12px**, which is the second measured
   exception to the two-radii rule after the header card. Their photo is a
   176px-tall crop inset by the card's own 12px padding.
