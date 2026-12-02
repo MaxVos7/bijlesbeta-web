@@ -265,7 +265,7 @@ export const contactPage = {
   intro:
     'Hoi! Mijn naam is Max en ik ben de contactpersoon van Bijles Bèta. Twijfel je ergens over of heb je een vraag? Neem dan nu contact op.',
   reachability:
-    `Telefonisch of via WhatsApp bereikbaar op ${contact.phone}. Of stuur ons een e-mail.`,
+    `Telefonisch of via WhatsApp bereikbaar op ${contact.phone}.`,
   faq: {
     title: 'Veelgestelde vragen (FAQ)',
     body: 'Bekijk onze veelgestelde vragen (FAQ)',
@@ -381,36 +381,31 @@ export const zoWerktHet = {
     {
       icon: '/img/stappen/stap-1-aanmelden.svg',
       title: 'Stap 1: Aanmelden',
-      who: 'Jij',
       body: 'Meld je aan via ons handige aanmeldformulier.',
     },
     {
       icon: '/img/stappen/stap-2-match.svg',
       title: 'Stap 2: Match',
-      who: 'Wij en de docent',
       body: 'We gaan direct op zoek naar een docent die goed bij jou past.',
     },
     {
       icon: '/img/stappen/stap-3-proefles.svg',
       title: 'Stap 3: Proefles',
-      who: 'Jij en de docent',
       body: 'Leer elkaar kennen en maak een plan voor de komende bijlessen.',
     },
     {
       // Placeholder drawing until the real illustration lands.
       icon: '/img/stappen/stap-4-pakket.svg',
       title: 'Stap 4: Pakket kiezen',
-      who: 'Jij, met advies van ons en de docent',
       body: 'Na de proefles kies je een pakket met een vast aantal uren per vier lesweken. Wij en je docent adviseren je welk pakket het beste past. Hoe meer uren, hoe lager het uurtarief.',
       link: { label: 'Zo werken pakketten', to: '/pakketten' },
     },
     {
       icon: '/img/stappen/stap-4-bijles.svg',
       title: 'Stap 5: Bijles',
-      who: 'Jij en de docent',
       body: 'Met jouw bijlesdocent krijg je stap voor stap grip op die lastige bètavakken.',
     },
-  ] as { icon: string; title: string; who: string; body: string; link?: { label: string; to: string } }[],
+  ] as { icon: string; title: string; body: string; link?: { label: string; to: string } }[],
   stepsLink: { label: 'Meld je hier aan', to: '/aanmelden' },
 } as const
 
@@ -633,8 +628,8 @@ export const overOnsBlocks = [
   {
     title: 'Persoonlijk contact',
     body: 'We kennen onze leerlingen, hun ouders én onze docenten persoonlijk. Dat maakt ons flexibel en zorgt dat we snel kunnen schakelen als dat nodig is. We denken actief mee en creëren een fijne sfeer, omdat je alleen goed leert als je je op je gemak voelt. Onze passie voor bèta-vakken proberen we in elke les over te brengen.',
-    image: '/img/persoonlijk.webp',
-    alt: 'Onze docent',
+    image: '/img/persoonlijk-contact.webp',
+    alt: 'Twee docenten van Bijles Bèta aan het water in Groningen',
     cta: { label: 'Ons verhaal', to: '/#verhaal' },
   },
   {

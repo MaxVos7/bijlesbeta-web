@@ -3,7 +3,7 @@ import { overBijlesBetaPage as page } from '~/data/site'
 
 /**
  * "Bijles Bèta" under Over ons in the menu: why families choose us — the
- * comparison and the two blocks that also stand on `/over-ons`.
+ * two blocks that also stand on `/over-ons`, then the comparison below them.
  */
 useSeo({
   title: page.seoTitle,
@@ -15,9 +15,13 @@ useSeo({
   <div>
     <OverOnsHero />
 
-    <ComparisonTable />
+    <!-- The blocks open the white band here, so they bring their own lead-in;
+         on `/over-ons` the comparison above them does. -->
+    <div class="h-20 bg-white" />
 
     <OverOnsBlocks />
+
+    <ComparisonTable />
 
     <TrialCta />
 

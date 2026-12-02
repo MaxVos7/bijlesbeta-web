@@ -673,6 +673,9 @@ export const signupCopy = {
   invalidPhone: 'Vul een geldig Nederlands telefoonnummer in, bijvoorbeeld 0612345678.',
   tooLong: (max: number) => `Dit antwoord is te lang. Gebruik maximaal ${max} tekens.`,
   requiredMark: '(Vereist)',
+  /** The privacy consent on the first step, which already saves a draft. */
+  privacyPrefix: 'Ik ga akkoord met het',
+  privacyLink: 'privacybeleid',
   consentPrefix: 'Ik ga akkoord met de',
   consentTerms: 'algemene voorwaarden',
   consentAnd: 'en het',

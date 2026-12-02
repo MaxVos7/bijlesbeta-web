@@ -162,7 +162,7 @@ useSeo({
           <CheckList :items="werkenBij.apply.reasons" />
 
           <a
-            :href="contact.applicationsEmailHref"
+            :href="contact.emailHref"
             class="mt-6 inline-flex items-center gap-3 self-start text-[17px] font-semibold text-ink-900 hover:text-accent-500"
           >
             <span
@@ -182,7 +182,7 @@ useSeo({
                 <path d="M3 7l9 6 9-6" />
               </svg>
             </span>
-            {{ contact.applicationsEmail }}
+            {{ contact.email }}
           </a>
         </div>
 
