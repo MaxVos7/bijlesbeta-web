@@ -18,7 +18,8 @@ const route = useRoute()
   The strip around the floating bar carries no ground of its own: on the live
   site the bar hovers and the page runs up behind it, so whatever band the
   page opens on is what shows. The one exception is a page whose hero opens on
-  the dark band while the bar is still in flow — it sets
+  the dark band while the bar is still in flow (none does at the moment, now
+  that `/docent-worden` opens on parchment) — it sets
   `definePageMeta({ headerGround: 'ink' })` so the strip continues the band
   rather than cutting a pale line above it.
 */
@@ -89,15 +90,51 @@ watch(() => route.fullPath, () => {
           class="hidden flex-wrap gap-x-[14px] md:flex desk:gap-x-0"
           aria-label="Hoofdmenu"
         >
-          <NuxtLink
-            v-for="item in nav"
-            :key="item.to"
-            :to="item.to"
-            class="font-display text-[13px] leading-normal font-bold text-ink-900 transition-colors duration-300 hover:text-brand-500 desk:px-4 desk:py-2 desk:text-[15px]"
-            active-class="text-brand-500"
-          >
-            {{ item.label }}
-          </NuxtLink>
+          <!--
+            An item with `children` opens a dropdown on hover and on keyboard
+            focus — CSS only, so it works before hydration. The parent stays a
+            link of its own; the panel hangs off `top-full` with its gap as
+            padding, so the pointer never leaves the group on the way down.
+          -->
+          <div v-for="item in nav" :key="item.to" class="group relative">
+            <NuxtLink
+              :to="item.to"
+              class="inline-flex items-center gap-1.5 font-display text-[13px] leading-normal font-bold text-ink-900 transition-colors duration-300 hover:text-brand-500 desk:px-4 desk:py-2 desk:text-[15px]"
+              active-class="text-brand-500"
+              :aria-haspopup="item.children ? 'true' : undefined"
+            >
+              {{ item.label }}
+              <svg
+                v-if="item.children"
+                class="h-3 w-3 flex-none"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </NuxtLink>
+            <div
+              v-if="item.children"
+              class="absolute top-full left-0 z-10 hidden min-w-[210px] pt-2 group-focus-within:block group-hover:block"
+            >
+              <div class="flex flex-col rounded-tile bg-white p-2 shadow-panel">
+                <NuxtLink
+                  v-for="child in item.children"
+                  :key="child.to"
+                  :to="child.to"
+                  class="rounded-field px-4 py-3 font-display text-[13px] leading-normal font-bold whitespace-nowrap text-ink-900 transition-colors duration-300 hover:text-brand-500 desk:text-[15px]"
+                  active-class="text-brand-500"
+                >
+                  {{ child.label }}
+                </NuxtLink>
+              </div>
+            </div>
+          </div>
         </nav>
 
         <button
@@ -181,16 +218,27 @@ watch(() => route.fullPath, () => {
         class="absolute inset-x-0 top-[calc(100%-13px)] rounded-b-[12px] bg-white shadow-panel md:hidden"
         aria-label="Hoofdmenu"
       >
-        <NuxtLink
-          v-for="item in nav"
-          :key="item.to"
-          :to="item.to"
-          class="block p-3 font-display text-[13px] leading-normal font-bold text-ink-900 transition-colors duration-300 last:rounded-b-[12px] hover:text-brand-500"
-          active-class="text-brand-500"
-          @click="menuOpen = false"
-        >
-          {{ item.label }}
-        </NuxtLink>
+        <template v-for="item in nav" :key="item.to">
+          <NuxtLink
+            :to="item.to"
+            class="block p-3 font-display text-[13px] leading-normal font-bold text-ink-900 transition-colors duration-300 last:rounded-b-[12px] hover:text-brand-500"
+            active-class="text-brand-500"
+            @click="menuOpen = false"
+          >
+            {{ item.label }}
+          </NuxtLink>
+          <!-- The dropdown's items, listed under their parent and indented. -->
+          <NuxtLink
+            v-for="child in item.children ?? []"
+            :key="child.to"
+            :to="child.to"
+            class="block py-3 pr-3 pl-7 font-display text-[13px] leading-normal font-bold text-ink-900 transition-colors duration-300 hover:text-brand-500"
+            active-class="text-brand-500"
+            @click="menuOpen = false"
+          >
+            {{ child.label }}
+          </NuxtLink>
+        </template>
       </nav>
     </header>
   </div>

@@ -135,7 +135,9 @@ const formatPrice = (value: number) =>
         <component :is="linkIs" v-bind="linkAttrs" class="btn-primary btn-lg self-start">
           {{ ctaLabel ?? 'Gratis proefles' }} <BtnArrow />
         </component>
-        <CtaNote class="mt-3.5" />
+        <!-- What one period costs, in the small type the reassurance line
+             used to take here. -->
+        <p class="mt-3.5 text-[12px] leading-[1.6] text-ink-700">{{ plan.periodTotal }}</p>
       </div>
     </div>
 

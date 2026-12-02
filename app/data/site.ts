@@ -104,11 +104,11 @@ export const cookieConsent = {
  * Headline numbers, counted up when the band scrolls into view.
  * `value` is the number to count to; `suffix` is appended once it lands.
  */
-export const stats = [
-  { value: 23, suffix: '', label: 'Docenten in ons team' },
-  { value: 200, suffix: '+', label: 'Leerlingen geholpen' },
-  { value: 25000, suffix: 'km', label: 'Naar bijles gefietst' },
-] as const
+export const stats: { value: number; suffix: string; label: string; note?: string }[] = [
+  { value: 27, suffix: '', label: 'Docenten in ons team' },
+  { value: 400, suffix: '+', label: 'Leerlingen geholpen' },
+  { value: 45000, suffix: 'km', label: 'Naar bijles gefietst', note: 'Meer dan 1 keer de wereld rond!' },
+]
 
 export const statsIntro = {
   title: 'Bijles Bèta in cijfers',
@@ -167,7 +167,7 @@ export const reviews: Review[] = [
 export const featuredReview: Review =
   reviews.find((review) => review.author === 'Juul de Lange') ?? reviews[0]!
 
-export const rating = { label: 'Uitstekend', stars: 5, count: '20+ Reviews' } as const
+export const rating = { label: 'Uitstekend', stars: 5, count: '25+ Reviews' } as const
 
 /** The three promises repeated under every hero. */
 export const heroPromises = [
@@ -231,9 +231,9 @@ export const subjectCards = [
 ] as const
 
 export const story = {
-  kicker: 'Al 7 jaar een begrip in de bèta Bijles',
+  kicker: 'Al 9 jaar een begrip in de bèta Bijles',
   title: 'Ons verhaal',
-  body: 'Bijles Bèta is ontstaan vanuit de bèta afdeling van de universiteit. Een kleine groep met ambitieuze studenten dacht dat het anders moest. Inmiddels staan onze docenten in meerdere studentensteden voor de klas. De bèta vakken verdienen het om met passie te worden over gedragen.',
+  body: 'Bijles Bèta is ontstaan vanuit de afdeling wetenschap en techniek. Een kleine groep met ambitieuze studenten dacht dat het anders moest. Inmiddels staan onze docenten in meerdere studentensteden voor de klas. De bèta vakken verdienen het om met passie te worden overgedragen.',
 } as const
 
 export const teamIntro = {
@@ -244,10 +244,9 @@ export const teamIntro = {
 
 /** The yellow trial-lesson block that closes most pages. */
 export const trialCta = {
-  kicker: 'Gratis proefles?',
   title: 'Claim je eerste gratis proefles.',
   body: 'Zet de eerste stap in de investering voor jezelf, of je kind. De eerste proefles is altijd 100% gratis. Daarna kies je een pakket dat past.',
-  promises: ['Enthousiaste docenten', 'Snel een proefles ingepland', 'Scherp geprijsd'],
+  promises: ['Bekwame bèta-docenten', 'Snel een proefles ingepland', 'Scherp geprijsd'],
 } as const
 
 export const faqIntro = {
@@ -264,8 +263,9 @@ export const contactPage = {
   kicker: 'Contact',
   title: 'Zo kan je ons bereiken',
   intro:
-    'Hoi! Mijn naam is Max en ik ben de contactpersoon van Bijles Bèta. Twijfel je ergens over? Of heb je een vraag. Neem dan nu contact op.',
-  openingHoursTitle: 'Openingstijden:',
+    'Hoi! Mijn naam is Max en ik ben de contactpersoon van Bijles Bèta. Twijfel je ergens over of heb je een vraag? Neem dan nu contact op.',
+  reachability:
+    `Telefonisch of via WhatsApp bereikbaar op ${contact.phone}. Of stuur ons een e-mail.`,
   faq: {
     title: 'Veelgestelde vragen (FAQ)',
     body: 'Bekijk onze veelgestelde vragen (FAQ)',
@@ -278,7 +278,9 @@ export const contactPage = {
     lastName: 'Achternaam',
     email: 'E-mailadres',
     message: 'Bericht',
-    privacy: 'Ik ga akkoord met het privacybeleid.',
+    /** The consent sentence; `privacyLink` is the linked word, then a full stop. */
+    privacyPrefix: 'Ik ga akkoord met het',
+    privacyLink: 'privacybeleid',
     /** Set in red directly after `privacy`, with no space between. */
     privacyRequired: '(Vereist)',
     submit: 'Verzenden',
@@ -299,7 +301,7 @@ export const aanmeldenPage = {
    * — which left /aanmelden and /contact serving Google the same h1.
    */
   title: 'Meld je aan voor een gratis proefles',
-  reviewsTitle: 'Wat mensen over ons zeggen',
+  reviewsTitle: 'Wat mensen van ons vinden',
   faq: {
     title: 'Veelgestelde vragen (FAQ)',
     body: 'Bekijk onze veelgestelde vragen (FAQ)',
@@ -337,9 +339,9 @@ export const docentWordenBedanktPage = {
     'Je aanmelding als docent is binnen. We nemen contact met je op voor een kennismakingsgesprek.',
   kicker: 'Aanmelding ontvangen',
   title: 'Bedankt voor je aanmelding!',
-  body: 'We hebben je gegevens ontvangen en nemen contact op voor het inplannen van een kennismakingsgesprek.',
+  body: 'Alles is correct ingevuld. Je hoort binnen een paar werkdagen van ons.',
   /** Followed by the time, e.g. "woensdag 16 december, 13:00 – 14:00". */
-  booked: 'We hebben je gegevens ontvangen. Je kennismaking staat gepland op',
+  booked: 'Alles is correct ingevuld. Je kennismaking staat gepland op',
   bookedLocation: 'Locatie:',
   notBooked: 'We hebben je gegevens ontvangen. Het moment dat je koos konden we helaas niet meer voor je vastleggen; we nemen contact op om een ander moment te kiezen.',
   contactPrefix: 'Vragen in de tussentijd? Mail ons op',
@@ -367,7 +369,7 @@ export const zoWerktHet = {
   secondaryCta: 'Over ons',
   stepsIntro: {
     kicker: 'Zo werkt het',
-    title: 'Het stappenplan',
+    title: 'Van aanmelding tot betere cijfers!',
   },
   /**
    * `icon` is a path under `public/img/stappen` — bijlesbeta.nl's own
@@ -379,42 +381,37 @@ export const zoWerktHet = {
     {
       icon: '/img/stappen/stap-1-aanmelden.svg',
       title: 'Stap 1: Aanmelden',
+      who: 'Jij',
       body: 'Meld je aan via ons handige aanmeldformulier.',
     },
     {
       icon: '/img/stappen/stap-2-match.svg',
       title: 'Stap 2: Match',
+      who: 'Wij en de docent',
       body: 'We gaan direct op zoek naar een docent die goed bij jou past.',
     },
     {
       icon: '/img/stappen/stap-3-proefles.svg',
       title: 'Stap 3: Proefles',
+      who: 'Jij en de docent',
       body: 'Leer elkaar kennen en maak een plan voor de komende bijlessen.',
     },
     {
       // Placeholder drawing until the real illustration lands.
       icon: '/img/stappen/stap-4-pakket.svg',
       title: 'Stap 4: Pakket kiezen',
-      body: 'Na de proefles kies je een pakket met een vast aantal uren per vier lesweken. Hoe meer uren, hoe lager het uurtarief.',
+      who: 'Jij, met advies van ons en de docent',
+      body: 'Na de proefles kies je een pakket met een vast aantal uren per vier lesweken. Wij en je docent adviseren je welk pakket het beste past. Hoe meer uren, hoe lager het uurtarief.',
       link: { label: 'Zo werken pakketten', to: '/pakketten' },
     },
     {
       icon: '/img/stappen/stap-4-bijles.svg',
       title: 'Stap 5: Bijles',
+      who: 'Jij en de docent',
       body: 'Met jouw bijlesdocent krijg je stap voor stap grip op die lastige bètavakken.',
     },
-  ] as { icon: string; title: string; body: string; link?: { label: string; to: string } }[],
+  ] as { icon: string; title: string; who: string; body: string; link?: { label: string; to: string } }[],
   stepsLink: { label: 'Meld je hier aan', to: '/aanmelden' },
-  /** The "Een pakket in het kort" block under the steps. */
-  packageSummary: {
-    title: 'Een pakket in het kort',
-    link: { label: 'Alle regels op een rij', to: '/pakketten' },
-    points: [
-      { title: 'Vier lesweken per periode', body: 'Jij kiest de startweek, de factuur komt vooraf.' },
-      { title: 'Vakanties tellen niet mee', body: 'Je krijgt altijd vier volle lesweken.' },
-      { title: 'Ongebruikte uren blijven staan', body: 'Als tegoed, zolang je pakket loopt.' },
-    ],
-  },
 } as const
 
 /** The Bijles Bèta / reguliere aanbieders comparison on Over ons and Zo werkt het. */
@@ -423,7 +420,7 @@ export const comparison = {
   title: 'De verschillen op een rij',
   us: {
     title: 'Bijles Bèta',
-    body: 'Altijd in de buurt en persoonlijk contact.',
+    body: 'Lokaal en persoonlijk.',
     points: [
       'Persoonlijk en betrokken in contact',
       'Klein team van bèta-studenten dat samenwerkt en elkaar goed kent',
@@ -434,8 +431,8 @@ export const comparison = {
     ],
   },
   them: {
-    title: 'Reguliere aanbieders',
-    body: 'Groot georganiseerd, vaak op afstand.',
+    title: 'Andere organisaties',
+    body: 'Grote organisaties, lastig bereikbaar.',
     points: [
       'Anoniem en op afstand',
       'Grote poule van docenten die vaak wisselen of elkaar niet kennen',
@@ -649,10 +646,27 @@ export const overOnsBlocks = [
   },
 ] as const
 
+/** `/over-ons/bijles-beta` — "Bijles Bèta" under Over ons in the menu. */
+export const overBijlesBetaPage = {
+  seoTitle: 'Over Bijles Bèta',
+  seoDescription:
+    'Lokaal en persoonlijk: waarom leerlingen en ouders voor Bijles Bèta kiezen. De verschillen met andere organisaties op een rij.',
+} as const
+
+/** `/over-ons/onze-docenten` — "Onze docenten" under Over ons in the menu. */
+export const onzeDocentenPage = {
+  seoTitle: 'Onze docenten',
+  seoDescription:
+    'Maak kennis met de docenten van Bijles Bèta: universitaire bèta-studenten met passie voor onderwijs.',
+  kicker: 'Over ons',
+  title: 'Onze docenten',
+  intro: teamIntro.body,
+} as const
+
 export const pricingIntro = {
   kicker: 'Tarieven en pakketten',
   title: 'Eerlijk geprijsd',
-  body: 'Met pakketten stimuleren we consistente bijles waardoor jij het vak echt leert begrijpen. Een pakket loopt vier lesweken. Het uurtarief is afhankelijk van het gekozen pakket.',
+  body: 'Met pakketten motiveren we leerlingen om structureel bijles te nemen. Uit ervaring blijkt dat dit de beste manier is om de stof beter te begrijpen en tot een beter resultaat te komen. Een pakket loopt per periode van 4 lesweken.',
 } as const
 
 /** How the pricing packages work — the list beside the photo on Tarieven. */
@@ -685,8 +699,8 @@ export const pricingAssurances = [
  * old name; the route was `/werken-bij` until docenten stopped being described
  * as employees.
  *
- * The hero opens on the dark ink band rather than the usual cream one, which is
- * why the page sets `headerGround: 'ink'` in its page meta.
+ * The hero used to open on the dark ink band; it now sits on the page's own
+ * parchment like every other page.
  */
 export const werkenBij = {
   hero: {
@@ -694,17 +708,16 @@ export const werkenBij = {
     intro:
       'Heb jij passie voor de bèta vakken en vind je het leuk om dit te delen met middelbare scholieren? Meld je dan aan als docent!',
     promises: [
-      'Hecht team van Bèta docenten',
-      'Ervaren docenten denken met je mee',
-      'Wij waarderen een goede uitleg',
+      'Team van gepassioneerde bèta-docenten',
+      'Ondersteuning van ervaren docenten',
+      'Goede uitleg staat bij ons voorop',
     ],
     cta: 'Aanmelden als docent',
-    reassurance: 'We nemen zo snel mogelijk contact op.',
     image: '/img/werken-bij-hero.webp',
     imageAlt: 'Docent legt natuurkunde uit aan een leerling voor het schoolbord',
   },
   perksIntro: {
-    kicker: 'Plezier, Passie en Kwaliteit',
+    kicker: 'Plezier, Passie en Vrijheid',
     title: 'Bijles geven via Bijles Bèta',
   },
   /*
@@ -716,57 +729,75 @@ export const werkenBij = {
   */
   perks: [
     {
-      icon: 'coins',
-      title: 'Vergoeding',
-      body: 'Je ontvangt een goede vergoeding voor elke bijles die je geeft.',
-    },
-    {
       icon: 'team',
       title: 'Zelfstandig',
-      body: 'Je geeft les als zelfstandige docent. Wij ondersteunen waar nodig, maar zitten je niet in de weg.',
+      body: 'Je geeft zelfstandig bijles. Wij ondersteunen wanneer het nodig is, maar zitten je niet in de weg.',
     },
     {
       icon: 'clock',
       title: 'Flexibel',
-      body: 'Plan samen met je leerling de bijles in, wanneer het jullie uitkomt.',
+      body: 'Bepaal zelf wie je bijles wilt geven en regel zelf waar en wanneer je bijles wilt geven.',
     },
     {
       icon: 'board',
       title: 'Eigen manier',
-      body: 'Geef bijles op je eigen manier, als de leerling er maar blij van wordt.',
+      body: 'Geef bijles op je eigen manier, zolang het de leerling helpt.',
+    },
+    {
+      icon: 'coins',
+      title: 'Eerlijke vergoeding',
+      body: 'Je ontvangt een eerlijke vergoeding voor elk uur bijles dat je geeft.',
     },
   ],
-  perksLink: { label: 'Lees meer over onze docenten', to: '/over-ons#team' },
+  perksLink: { label: 'Lees meer over onze docenten', to: '/over-ons/onze-docenten' },
   requirementsIntro: {
     /* bijlesbeta.nl writes "Benodigheden"; that's a typo and isn't copied. */
     kicker: 'Benodigdheden',
-    title: 'Wat vragen wij van jou',
+    title: 'Wie zoeken wij?',
+    /** Set under the three cards. */
+    note: 'Ervaring is niet nodig. Motivatie en vakkennis zijn genoeg!',
   },
   requirements: [
     {
       title: 'Science & Engineering',
-      body: 'Bijles Bèta wordt volledig gerund vanuit de faculteit Science & Engineering aan de Rijksuniversiteit in Groningen. Wij willen dit graag houden en zoeken naar docenten die hier een opleiding volgen.',
+      body: 'Bijles Bèta berust volledig op studenten die een bèta-studie volgen aan de universiteit. Dit doen wij om de kennis en de manier van denken te waarborgen.',
       image: '/img/werken-bij-science.webp',
       alt: 'Student van de faculteit Science & Engineering in het lab',
     },
     {
-      title: 'Goed in Bèta',
-      body: 'Je bent goed in bèta. Bij voorkeur heb je op vwo een mooi cijfer gehaald voor het vak waarin jij bijles wil geven. Dit hoeft alleen dus niet per se, en ook niet in elk vak te zijn.',
-      image: '/img/bord.webp',
-      alt: 'Docent schrijft natuurkundeformules op het schoolbord',
-    },
-    {
       title: 'Plezier en passie',
-      /* The live page reads "Je vindt ziet het" — two verbs collided there. */
-      body: 'Je ziet het als een uitdaging om middelbare scholieren, die bèta misschien niet zo leuk vinden, te laten inzien dat bèta wél heel leuk kan zijn. Hiervoor moet je een passie hebben voor het vak!',
+      body: 'Je ziet het als een uitdaging om middelbare scholieren te laten inzien dat bèta heel leuk kan zijn. Hiervoor moet je een passie hebben voor het vak en weten hoe je die overbrengt.',
       image: '/img/proefles.webp',
       alt: 'Twee leerlingen lachen tijdens het samen huiswerk maken',
+    },
+    {
+      title: 'Betrokken en betrouwbaar',
+      body: 'Onze leerlingen hebben vaak langere tijd dezelfde docent. Je komt je afspraken na, denkt mee met je leerling en laat het ons weten als er iets speelt.',
+      image: '/img/bord.webp',
+      alt: 'Docent schrijft natuurkundeformules op het schoolbord',
     },
   ],
   apply: {
     kicker: 'Aanmelden',
-    title: 'Vul je gegevens in',
-    body: 'We leren je graag kennen! Vul je gegevens in en we nemen contact op voor het inplannen van een kennismakingsgesprek.',
+    title: 'Word bijlesdocent bij Bijles Bèta',
+    body: 'Net begonnen met studeren of al een tijdje bezig? Op zoek naar een leuke bijbaan naast je studie? Word bijlesdocent bij Bijles Bèta! Wij geven wis-, natuur- en scheikundebijles aan middelbare scholieren en zoeken enthousiaste studenten die hun passie voor de bèta-vakken willen inzetten.',
+    reasonsTitle: 'Waarom werken bij Bijles Bèta?',
+    reasons: [
+      'Ideaal te combineren met je studie',
+      'Een eerlijke vergoeding voor elk uur dat je lesgeeft',
+      'Je helpt leerlingen én houdt je eigen vakkennis scherp',
+      'Je werkt dichtbij huis',
+    ],
+    /** The two visible steps of the form; the third is `/docent-worden/bedankt/`. */
+    steps: ['Over jou', 'Motivatie en CV'],
+    totalSteps: 3,
+    stepLabel: (step: number, total: number) => `Stap ${step} van ${total}`,
+    next: 'Volgende',
+    back: 'Vorige',
+    submit: 'Verzenden',
+    heardFromLabel: 'Ik ken jullie via',
+    /** The first option is the one the form starts on. */
+    heardFromOptions: ['Praatje tijdens lecture', 'Via een docent of bekende', 'Social media', 'Google', 'Anders'],
     formKicker: 'Wij zoeken docenten',
     formTitle: 'Aanmelden als docent',
     /*
@@ -801,7 +832,7 @@ export const werkenBij = {
 export const examentraining = {
   hero: {
     /** Overrides RatingLine's default label; stars/count stay the sitewide ones. */
-    ratingLabel: '7 jaar ervaring',
+    ratingLabel: '9 jaar ervaring',
     title: 'Examentraining',
     intro:
       'Wij bieden een examentraining die jou op het juiste moment het duwtje geeft in de richting van een geslaagd eindexamen.',
@@ -918,13 +949,23 @@ export const examentraining = {
   ],
 } as const
 
-export const nav = [
-  { label: 'Over ons', to: '/over-ons' },
+/** A header item; `children` opens as a dropdown under it. */
+export type NavItem = { label: string; to: string; children?: { label: string; to: string }[] }
+
+export const nav: NavItem[] = [
+  {
+    label: 'Over ons',
+    to: '/over-ons',
+    children: [
+      { label: 'Bijles Bèta', to: '/over-ons/bijles-beta' },
+      { label: 'Onze docenten', to: '/over-ons/onze-docenten' },
+    ],
+  },
   { label: 'Tarieven', to: '/tarieven' },
   { label: 'Zo werkt het', to: '/zo-werkt-het' },
   { label: 'Docent worden', to: '/docent-worden' },
   { label: 'Contact', to: '/contact' },
-] as const
+]
 
 export const subjects = [
   {
@@ -955,6 +996,8 @@ export type PricingPlan = {
   price: number
   regularPrice: number
   savingsLabel: string | null
+  /** The price of one period, in small type under the card's button. */
+  periodTotal: string
   blurb: string
   /** Highlighted with an amber border and a soft glow. */
   featured: boolean
@@ -968,7 +1011,8 @@ export const pricingPlans: PricingPlan[] = [
     hoursLabel: 'Vanaf 12 uur per periode',
     price: 25,
     regularPrice: 36,
-    savingsLabel: '-€11 euro korting',
+    savingsLabel: '€11 korting t.o.v. losse lessen',
+    periodTotal: '€300 per periode van 4 lesweken (12 uur)',
     blurb: 'Krijg de bèta vakken weer volledig onder controle!',
     featured: false,
     features: [
@@ -984,7 +1028,8 @@ export const pricingPlans: PricingPlan[] = [
     hoursLabel: 'Vanaf 8 uur per periode',
     price: 27,
     regularPrice: 36,
-    savingsLabel: '-€9 euro korting',
+    savingsLabel: '€9 korting t.o.v. losse lessen',
+    periodTotal: '€216 per periode van 4 lesweken (8 uur)',
     blurb: 'Structurele bijles voor beter begrip en een stevige basis in het vak.',
     featured: true,
     features: [
@@ -1000,7 +1045,8 @@ export const pricingPlans: PricingPlan[] = [
     hoursLabel: 'Vanaf 4 uur per periode',
     price: 30,
     regularPrice: 36,
-    savingsLabel: '-€6 euro korting',
+    savingsLabel: '€6 korting t.o.v. losse lessen',
+    periodTotal: '€120 per periode van 4 lesweken (4 uur)',
     blurb: 'Krijg een steuntje in de rug voor jouw volgende toets.',
     featured: false,
     features: [
@@ -1073,7 +1119,7 @@ export const faqs = [
  */
 export const excelTraining = {
   hero: {
-    ratingLabel: '7 jaar ervaring, 25 ervaren docenten',
+    ratingLabel: '9 jaar ervaring, 25 ervaren docenten',
     title: 'Excel Training Groningen voor professionals',
     intro:
       'Persoonlijke 1-op-1 begeleiding voor ondernemers en medewerkers die meer uit Excel willen halen. Geen abstracte voorbeelden maar direct toegepast op jouw persoonlijke situatie. Bij jou op locatie voor maar €60 per uur.',

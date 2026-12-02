@@ -194,9 +194,10 @@ async function handOff() {
             <path d="M4 12l6 6L20 6" />
           </svg>
         </span>
-        <!-- "privacybeleid" is set plain here, not as a link, matching the live
-             form. The linked version still stands in the longer SignupForm. -->
-        <span>Ik ga akkoord met het privacybeleid.</span>
+        <span>
+          Ik ga akkoord met het
+          <NuxtLink to="/privacy" class="underline" @click.stop>privacybeleid</NuxtLink>.
+        </span>
       </label>
 
       <div aria-hidden="true" class="absolute left-[-9999px]">

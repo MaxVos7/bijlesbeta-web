@@ -18,7 +18,7 @@ const props = withDefaults(
   defineProps<{
     /** Overrides the pitch on the left, e.g. the campaign copy on `/openingsactie-utrecht`. */
     copy?: {
-      kicker: string
+      kicker?: string
       title: string
       body: string
       promises: readonly string[]
@@ -49,7 +49,7 @@ const pitch = computed(() => props.copy ?? trialCta)
       class="mx-auto grid max-w-[1100px] items-start gap-3 rounded-block bg-brand-500 p-[clamp(20px,3vw,36px)] [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]"
     >
       <div class="min-w-0">
-        <p class="kicker mb-1 text-white">{{ pitch.kicker }}</p>
+        <p v-if="copy?.kicker" class="kicker mb-1 text-white">{{ copy.kicker }}</p>
         <h2 class="mb-3.5 text-[28px] leading-[44px] tracking-[-0.025em]">
           {{ pitch.title }}
         </h2>

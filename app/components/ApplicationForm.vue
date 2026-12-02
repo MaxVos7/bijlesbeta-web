@@ -21,7 +21,8 @@ const form = reactive({
   motivation: '',
   postalCode: '',
   houseNumber: '',
-  heardFrom: '',
+  // A choice list, starting on its first option.
+  heardFrom: werkenBij.apply.heardFromOptions[0] as string,
   // The id of the kennismaking time picked, or '' for none — see below.
   intakeEventId: '',
   privacy: false,
@@ -31,6 +32,35 @@ const form = reactive({
 
 const analytics = useAnalytics()
 const route = useRoute()
+
+/*
+  The form is cut in two visible steps — who you are, then motivation and CV —
+  and the third step of the progress bar is the confirmation page. One
+  `<form>` and one submission all the same: the steps only decide which half
+  is on screen, so nothing is posted until the last button.
+*/
+const step = ref<1 | 2>(1)
+const heading = ref<HTMLElement | null>(null)
+
+/** The answers asked on the first step; everything else is on the second. */
+const STEP_ONE = new Set([
+  'firstName',
+  'lastName',
+  'phone',
+  'email',
+  'subjects',
+  'study',
+  'postalCode',
+  'houseNumber',
+  'intakeEventId',
+  'privacy',
+])
+
+async function show(next: 1 | 2) {
+  step.value = next
+  await nextTick()
+  heading.value?.focus()
+}
 
 /*
   The kennismaking times. They are the portal's — sessions of a training the
@@ -182,8 +212,35 @@ function validate() {
   return Object.keys(next).length === 0
 }
 
+/**
+ * "Volgende": the whole form is checked, but only what the first step asks
+ * may hold the applicant back — the second step's blanks aren't mistakes yet.
+ */
+function advance() {
+  validate()
+
+  const first: Record<string, string> = {}
+  for (const [name, message] of Object.entries(errors.value)) {
+    if (STEP_ONE.has(name)) first[name] = message
+  }
+  errors.value = first
+
+  if (Object.keys(first).length === 0) show(2)
+}
+
+function onSubmit() {
+  if (step.value === 1) advance()
+  else submit()
+}
+
 async function submit() {
-  if (status.value === 'pending' || status.value === 'success' || !validate()) return
+  if (status.value === 'pending' || status.value === 'success') return
+
+  if (!validate()) {
+    // A problem on the first step would otherwise be reported out of sight.
+    if (Object.keys(errors.value).some((name) => STEP_ONE.has(name))) show(1)
+    return
+  }
 
   status.value = 'pending'
   errorMessage.value = ''
@@ -258,7 +315,7 @@ async function submit() {
     from the utility, which other pages still want.
   -->
   <div class="panel min-w-0 self-start p-6 shadow-none">
-    <div class="mb-[26px] text-center">
+    <div class="mb-5 text-center">
       <p class="mb-1 font-display text-[15px] font-bold text-accent-500">
         {{ werkenBij.apply.formKicker }}
       </p>
@@ -271,332 +328,379 @@ async function submit() {
       that is plain text rather than an input so `maskAllInputs` would not
       touch it.
     -->
-    <form class="ph-no-capture flex flex-col gap-5" novalidate @submit.prevent="submit">
-      <div>
-        <span class="field-label mb-1.5">
-          Naam <span class="text-brand-700">(Vereist)</span>
-        </span>
-        <div class="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
-          <div>
-            <input
-              id="sollicitatie-voornaam"
-              v-model="form.firstName"
-              :maxlength="APPLICATION_MAX.firstName"
-              type="text"
-              placeholder="Voornaam"
-              autocomplete="given-name"
-              class="field-input-lg"
-              :aria-invalid="Boolean(errors.firstName)"
-            >
-            <label for="sollicitatie-voornaam" class="mt-1.5 block text-[12.5px] text-ink-500">
-              Voornaam
-            </label>
-            <p v-if="errors.firstName" class="field-error">{{ errors.firstName }}</p>
-          </div>
-          <div>
-            <input
-              id="sollicitatie-achternaam"
-              v-model="form.lastName"
-              :maxlength="APPLICATION_MAX.lastName"
-              type="text"
-              placeholder="Achternaam"
-              autocomplete="family-name"
-              class="field-input-lg"
-              :aria-invalid="Boolean(errors.lastName)"
-            >
-            <label for="sollicitatie-achternaam" class="mt-1.5 block text-[12.5px] text-ink-500">
-              Achternaam
-            </label>
-            <p v-if="errors.lastName" class="field-error">{{ errors.lastName }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <label for="sollicitatie-telefoon" class="field-label mb-1.5">
-          Telefoon <span class="text-brand-700">(Vereist)</span>
-        </label>
-        <input
-          id="sollicitatie-telefoon"
-          v-model="form.phone"
-          :maxlength="APPLICATION_MAX.phone"
-          type="tel"
-          placeholder="Telefoonnummer"
-          autocomplete="tel"
-          class="field-input-lg"
-          :aria-invalid="Boolean(errors.phone)"
-        >
-        <p v-if="errors.phone" class="field-error">{{ errors.phone }}</p>
-      </div>
-
-      <div>
-        <label for="sollicitatie-email" class="field-label mb-1.5">
-          E-mailadres <span class="text-brand-700">(Vereist)</span>
-        </label>
-        <input
-          id="sollicitatie-email"
-          v-model="form.email"
-          :maxlength="APPLICATION_MAX.email"
-          type="email"
-          placeholder="E-mailadres"
-          autocomplete="email"
-          class="field-input-lg"
-          :aria-invalid="Boolean(errors.email)"
-        >
-        <p v-if="errors.email" class="field-error">{{ errors.email }}</p>
-      </div>
-
-      <fieldset>
-        <legend class="field-label mb-2.5">
-          Bijlesvakken <span class="text-brand-700">(Vereist)</span>
-        </legend>
-        <div
-          class="grid gap-x-[18px] gap-y-2.5 [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]"
-        >
-          <label
-            v-for="option in werkenBij.subjectOptions"
-            :key="option"
-            class="flex items-center gap-2.5 text-[13.5px]"
-          >
-            <input
-              v-model="form.subjects"
-              type="checkbox"
-              :value="option"
-              class="h-5 w-5 flex-none accent-accent-500"
-            >
-            {{ option }}
-          </label>
-        </div>
-        <p v-if="errors.subjects" class="field-error">{{ errors.subjects }}</p>
-      </fieldset>
-
-      <div>
-        <label for="sollicitatie-studie" class="field-label mb-1.5">
-          Mijn studie <span class="text-brand-700">(Vereist)</span>
-        </label>
-        <input
-          id="sollicitatie-studie"
-          v-model="form.study"
-          :maxlength="APPLICATION_MAX.study"
-          type="text"
-          placeholder="Mijn studie"
-          class="field-input-lg"
-          :aria-invalid="Boolean(errors.study)"
-        >
-        <p v-if="errors.study" class="field-error">{{ errors.study }}</p>
-      </div>
-
-      <div>
-        <label for="sollicitatie-motivatie" class="field-label mb-1.5">
-          Mijn motivatie <span class="text-brand-700">(Vereist)</span>
-        </label>
-        <textarea
-          id="sollicitatie-motivatie"
-          v-model="form.motivation"
-          :maxlength="APPLICATION_MAX.motivation"
-          rows="6"
-          placeholder="Mijn motivatie"
-          class="field-input-lg resize-y py-0"
-          :aria-invalid="Boolean(errors.motivation)"
-        />
-        <p v-if="errors.motivation" class="field-error">{{ errors.motivation }}</p>
-      </div>
-
-      <div>
-        <span class="field-label mb-2">
-          CV uploaden <span class="text-brand-700">(Vereist)</span>
-        </span>
-        <!--
-          The chosen file has to be unmistakable: an attached CV that looks like
-          an empty drop zone gets attached twice or not at all. So the accepted
-          state changes the whole panel — a green wash and rule, a check rather
-          than the upload cloud, and the name in full ink over its size — and
-          offers a way back out.
-        -->
-        <div
-          class="flex flex-col items-center justify-center gap-3 rounded-field border border-dashed px-5 py-[34px]"
-          :class="
-            cvAccepted
-              ? 'border-success-500 bg-success-50'
-              : errors.cv
-                ? 'border-danger bg-white'
-                : 'border-ink-300 bg-white'
-          "
-        >
-          <svg
-            v-if="cvAccepted"
-            class="h-[30px] w-[30px] text-success-900"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
-            <path d="M14 3v5h5" />
-            <path d="M9.5 14l2 2 3.5-3.5" />
-          </svg>
-          <svg
-            v-else
-            class="h-[30px] w-[30px] text-brand-700"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M16.5 18H18a3.5 3.5 0 000-7 5 5 0 00-9.6-1.4A4 4 0 006.5 18H8" />
-            <path d="M12 21V11M8.5 14.5L12 11l3.5 3.5" />
-          </svg>
-
-          <div v-if="cvAccepted" class="flex max-w-full flex-col items-center gap-1">
-            <p class="max-w-full truncate text-[13.5px] font-semibold text-ink-800">
-              {{ cvFileName }}
-            </p>
-            <p class="text-[12.5px] text-success-900">{{ cvFileSize }} · toegevoegd</p>
-          </div>
-          <p v-else class="max-w-full truncate text-[13.5px] text-ink-600">
-            {{ cvFileName || 'Sleep bestanden hierheen of' }}
-          </p>
-
-          <input
-            ref="fileInput"
-            type="file"
-            accept=".pdf,.doc,.docx"
-            class="sr-only"
-            :aria-invalid="Boolean(errors.cv)"
-            @change="onFileChange"
-          >
-          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <button type="button" class="btn-primary text-[13.5px]" @click="fileInput?.click()">
-              {{ cvFile ? 'Ander bestand kiezen' : 'Selecteer bestanden' }}
-            </button>
-            <button
-              v-if="cvFile"
-              type="button"
-              class="text-[13px] font-semibold text-ink-600 underline transition hover:text-ink-800"
-              @click="clearCv"
-            >
-              Verwijderen
-            </button>
-          </div>
-        </div>
-        <!-- Sized off the constant so the promise and the check can't drift. -->
-        <p class="mt-2.5 text-[12.5px] text-ink-500">
-          Pdf of Word, max. {{ MAX_CV_BYTES / 1024 / 1024 }} MB.
+    <form class="ph-no-capture" novalidate @submit.prevent="onSubmit">
+      <!-- The same progress bar as the aanmeldformulier: sized to its label. -->
+      <div class="mb-6 w-fit">
+        <p class="mb-4 font-display text-[14px] leading-[14px] font-semibold text-field-hint">
+          {{ werkenBij.apply.stepLabel(step, werkenBij.apply.totalSteps) }}
         </p>
-        <p v-if="errors.cv" class="field-error" role="alert">{{ errors.cv }}</p>
-      </div>
-
-      <div class="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
-        <div>
-          <label for="sollicitatie-postcode" class="field-label mb-1.5">
-            Postcode <span class="text-brand-700">(Vereist)</span>
-          </label>
-          <input
-            id="sollicitatie-postcode"
-            v-model="form.postalCode"
-            :maxlength="APPLICATION_MAX.postalCode"
-            type="text"
-            placeholder="1234AB"
-            autocomplete="postal-code"
-            class="field-input-lg"
-            :aria-invalid="Boolean(errors.postalCode)"
-          >
-          <p v-if="errors.postalCode" class="field-error">{{ errors.postalCode }}</p>
-        </div>
-        <div>
-          <label for="sollicitatie-huisnummer" class="field-label mb-1.5">
-            Huisnummer <span class="text-brand-700">(Vereist)</span>
-          </label>
-          <input
-            id="sollicitatie-huisnummer"
-            v-model="form.houseNumber"
-            :maxlength="APPLICATION_MAX.houseNumber"
-            type="text"
-            placeholder="1A"
-            class="field-input-lg"
-            :aria-invalid="Boolean(errors.houseNumber)"
-          >
-          <p v-if="errors.houseNumber" class="field-error">{{ errors.houseNumber }}</p>
-        </div>
-      </div>
-
-      <div>
-        <label for="sollicitatie-bron" class="field-label mb-1.5">Ik ken jullie van</label>
-        <input
-          id="sollicitatie-bron"
-          v-model="form.heardFrom"
-          :maxlength="APPLICATION_MAX.heardFrom"
-          type="text"
-          placeholder="Ik ken jullie van"
-          class="field-input-lg"
-          :aria-invalid="Boolean(errors.heardFrom)"
+        <div
+          class="h-2.5 overflow-hidden rounded-full bg-field-track"
+          role="progressbar"
+          :aria-valuenow="step"
+          aria-valuemin="1"
+          :aria-valuemax="werkenBij.apply.totalSteps"
+          :aria-valuetext="werkenBij.apply.stepLabel(step, werkenBij.apply.totalSteps)"
         >
-        <p v-if="errors.heardFrom" class="field-error">{{ errors.heardFrom }}</p>
+          <div
+            class="h-full rounded-full bg-brand-500 transition-[width] duration-300"
+            :style="{ width: `${(step / werkenBij.apply.totalSteps) * 100}%` }"
+          />
+        </div>
       </div>
 
-      <!--
-        Kennismaking. Only while the portal has times on offer. Radios rather
-        than a select, so a taken hour stays visible as taken instead of
-        silently missing from a list.
-      -->
-      <fieldset v-if="intake.slots.length">
-        <legend class="field-label mb-1.5">{{ werkenBij.apply.intake.label }}</legend>
-        <p class="mb-3 text-[12.5px] leading-relaxed text-ink-500">
-          {{ intakeAllFull ? werkenBij.apply.intake.allFull : werkenBij.apply.intake.intro }}
-        </p>
+      <h4
+        ref="heading"
+        tabindex="-1"
+        class="mb-5 font-display text-[20px] leading-6 font-bold tracking-normal focus:outline-none"
+      >
+        {{ werkenBij.apply.steps[step - 1] }}
+      </h4>
 
-        <div v-for="group in intakeDays" :key="group.day" class="mb-3">
-          <p class="mb-2 text-[13.5px] font-semibold first-letter:uppercase">{{ group.day }}</p>
-          <div class="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+      <!-- Step 1: over jou. `v-show`, so the answers and the chosen file
+           survive going back and forth. -->
+      <div v-show="step === 1" class="flex flex-col gap-5">
+        <div>
+          <span class="field-label mb-1.5">
+            Naam <span class="text-brand-700">(Vereist)</span>
+          </span>
+          <div class="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+            <div>
+              <input
+                id="sollicitatie-voornaam"
+                v-model="form.firstName"
+                :maxlength="APPLICATION_MAX.firstName"
+                type="text"
+                placeholder="Voornaam"
+                aria-label="Voornaam"
+                autocomplete="given-name"
+                class="field-input-lg"
+                :aria-invalid="Boolean(errors.firstName)"
+              >
+              <p v-if="errors.firstName" class="field-error">{{ errors.firstName }}</p>
+            </div>
+            <div>
+              <input
+                id="sollicitatie-achternaam"
+                v-model="form.lastName"
+                :maxlength="APPLICATION_MAX.lastName"
+                type="text"
+                placeholder="Achternaam"
+                aria-label="Achternaam"
+                autocomplete="family-name"
+                class="field-input-lg"
+                :aria-invalid="Boolean(errors.lastName)"
+              >
+              <p v-if="errors.lastName" class="field-error">{{ errors.lastName }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="sollicitatie-telefoon" class="field-label mb-1.5">
+            Telefoon <span class="text-brand-700">(Vereist)</span>
+          </label>
+          <input
+            id="sollicitatie-telefoon"
+            v-model="form.phone"
+            :maxlength="APPLICATION_MAX.phone"
+            type="tel"
+            placeholder="Telefoonnummer"
+            autocomplete="tel"
+            class="field-input-lg"
+            :aria-invalid="Boolean(errors.phone)"
+          >
+          <p v-if="errors.phone" class="field-error">{{ errors.phone }}</p>
+        </div>
+
+        <div>
+          <label for="sollicitatie-email" class="field-label mb-1.5">
+            E-mailadres <span class="text-brand-700">(Vereist)</span>
+          </label>
+          <input
+            id="sollicitatie-email"
+            v-model="form.email"
+            :maxlength="APPLICATION_MAX.email"
+            type="email"
+            placeholder="E-mailadres"
+            autocomplete="email"
+            class="field-input-lg"
+            :aria-invalid="Boolean(errors.email)"
+          >
+          <p v-if="errors.email" class="field-error">{{ errors.email }}</p>
+        </div>
+
+        <fieldset>
+          <legend class="field-label mb-2.5">
+            Bijlesvakken <span class="text-brand-700">(Vereist)</span>
+          </legend>
+          <div
+            class="grid gap-x-[18px] gap-y-2.5 [grid-template-columns:repeat(auto-fit,minmax(140px,1fr))]"
+          >
             <label
-              v-for="slot in group.slots"
-              :key="slot.id"
-              class="flex items-center gap-2.5 rounded-field border px-3 py-2.5 text-[13.5px]"
-              :class="
-                slot.full
-                  ? 'border-line-ink bg-linen text-ink-500'
-                  : form.intakeEventId === String(slot.id)
-                    ? 'border-accent-500 bg-white'
-                    : 'border-line-ink bg-white'
-              "
+              v-for="option in werkenBij.subjectOptions"
+              :key="option"
+              class="flex items-center gap-2.5 text-[13.5px]"
             >
               <input
-                v-model="form.intakeEventId"
-                type="radio"
-                name="kennismaking"
-                :value="String(slot.id)"
-                :disabled="slot.full"
+                v-model="form.subjects"
+                type="checkbox"
+                :value="option"
                 class="h-5 w-5 flex-none accent-accent-500"
               >
-              <span>
-                {{ intakeHours(slot) }}
-                <span v-if="slot.full" class="block text-[12px]">{{ werkenBij.apply.intake.full }}</span>
-              </span>
+              {{ option }}
             </label>
+          </div>
+          <p v-if="errors.subjects" class="field-error">{{ errors.subjects }}</p>
+        </fieldset>
+
+        <div>
+          <label for="sollicitatie-studie" class="field-label mb-1.5">
+            Mijn studie <span class="text-brand-700">(Vereist)</span>
+          </label>
+          <input
+            id="sollicitatie-studie"
+            v-model="form.study"
+            :maxlength="APPLICATION_MAX.study"
+            type="text"
+            placeholder="Mijn studie"
+            class="field-input-lg"
+            :aria-invalid="Boolean(errors.study)"
+          >
+          <p v-if="errors.study" class="field-error">{{ errors.study }}</p>
+        </div>
+
+        <div class="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+          <div>
+            <label for="sollicitatie-postcode" class="field-label mb-1.5">
+              Postcode <span class="text-brand-700">(Vereist)</span>
+            </label>
+            <input
+              id="sollicitatie-postcode"
+              v-model="form.postalCode"
+              :maxlength="APPLICATION_MAX.postalCode"
+              type="text"
+              placeholder="1234AB"
+              autocomplete="postal-code"
+              class="field-input-lg"
+              :aria-invalid="Boolean(errors.postalCode)"
+            >
+            <p v-if="errors.postalCode" class="field-error">{{ errors.postalCode }}</p>
+          </div>
+          <div>
+            <label for="sollicitatie-huisnummer" class="field-label mb-1.5">
+              Huisnummer <span class="text-brand-700">(Vereist)</span>
+            </label>
+            <input
+              id="sollicitatie-huisnummer"
+              v-model="form.houseNumber"
+              :maxlength="APPLICATION_MAX.houseNumber"
+              type="text"
+              placeholder="1A"
+              class="field-input-lg"
+              :aria-invalid="Boolean(errors.houseNumber)"
+            >
+            <p v-if="errors.houseNumber" class="field-error">{{ errors.houseNumber }}</p>
           </div>
         </div>
 
-        <label v-if="!intakeAllFull" class="flex items-start gap-2.5 text-[13.5px]">
-          <input
-            v-model="form.intakeEventId"
-            type="radio"
-            name="kennismaking"
-            value=""
-            class="h-5 w-5 flex-none accent-accent-500"
-          >
-          <span>
-            {{ werkenBij.apply.intake.none }}
-            <span class="block text-[12.5px] text-ink-500">{{ werkenBij.apply.intake.noneHint }}</span>
+        <!--
+          Kennismaking. Only while the portal has times on offer. Radios rather
+          than a select, so a taken hour stays visible as taken instead of
+          silently missing from a list.
+        -->
+        <fieldset v-if="intake.slots.length">
+          <legend class="field-label mb-1.5">{{ werkenBij.apply.intake.label }}</legend>
+          <p class="mb-3 text-[12.5px] leading-relaxed text-ink-500">
+            {{ intakeAllFull ? werkenBij.apply.intake.allFull : werkenBij.apply.intake.intro }}
+          </p>
+
+          <div v-for="group in intakeDays" :key="group.day" class="mb-3">
+            <p class="mb-2 text-[13.5px] font-semibold first-letter:uppercase">{{ group.day }}</p>
+            <div class="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+              <label
+                v-for="slot in group.slots"
+                :key="slot.id"
+                class="flex items-center gap-2.5 rounded-field border px-3 py-2.5 text-[13.5px]"
+                :class="
+                  slot.full
+                    ? 'border-line-ink bg-linen text-ink-500'
+                    : form.intakeEventId === String(slot.id)
+                      ? 'border-accent-500 bg-white'
+                      : 'border-line-ink bg-white'
+                "
+              >
+                <input
+                  v-model="form.intakeEventId"
+                  type="radio"
+                  name="kennismaking"
+                  :value="String(slot.id)"
+                  :disabled="slot.full"
+                  class="h-5 w-5 flex-none accent-accent-500"
+                >
+                <span>
+                  {{ intakeHours(slot) }}
+                  <span v-if="slot.full" class="block text-[12px]">{{ werkenBij.apply.intake.full }}</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <label v-if="!intakeAllFull" class="flex items-start gap-2.5 text-[13.5px]">
+            <input
+              v-model="form.intakeEventId"
+              type="radio"
+              name="kennismaking"
+              value=""
+              class="h-5 w-5 flex-none accent-accent-500"
+            >
+            <span>
+              {{ werkenBij.apply.intake.none }}
+              <span class="block text-[12.5px] text-ink-500">{{ werkenBij.apply.intake.noneHint }}</span>
+            </span>
+          </label>
+          <p v-if="errors.intakeEventId" class="field-error">{{ errors.intakeEventId }}</p>
+        </fieldset>
+
+        <div>
+          <label class="flex items-start gap-3 text-[13.5px] leading-normal">
+            <input
+              v-model="form.privacy"
+              type="checkbox"
+              class="mt-0.5 h-5 w-5 flex-none accent-accent-500"
+              :aria-invalid="Boolean(errors.privacy)"
+            >
+            <span>
+              Ik ga akkoord met het
+              <NuxtLink to="/privacy" class="underline">privacybeleid</NuxtLink>.<span
+                class="text-brand-700"
+              >(Vereist)</span>
+            </span>
+          </label>
+          <p v-if="errors.privacy" class="field-error">{{ errors.privacy }}</p>
+        </div>
+      </div>
+
+      <!-- Step 2: motivatie en CV. -->
+      <div v-show="step === 2" class="flex flex-col gap-5">
+        <div>
+          <label for="sollicitatie-motivatie" class="field-label mb-1.5">
+            Mijn motivatie <span class="text-brand-700">(Vereist)</span>
+          </label>
+          <textarea
+            id="sollicitatie-motivatie"
+            v-model="form.motivation"
+            :maxlength="APPLICATION_MAX.motivation"
+            rows="3"
+            placeholder="Mijn motivatie"
+            class="field-input-lg resize-y py-2! leading-6!"
+            :aria-invalid="Boolean(errors.motivation)"
+          />
+          <p v-if="errors.motivation" class="field-error">{{ errors.motivation }}</p>
+        </div>
+
+        <div>
+          <span class="field-label mb-2">
+            CV uploaden <span class="text-brand-700">(Vereist)</span>
           </span>
-        </label>
-        <p v-if="errors.intakeEventId" class="field-error">{{ errors.intakeEventId }}</p>
-      </fieldset>
+          <!--
+            The chosen file has to be unmistakable: an attached CV that looks like
+            an empty drop zone gets attached twice or not at all. So the accepted
+            state changes the whole panel — a green wash and rule, a check rather
+            than the upload cloud, and the name in full ink over its size — and
+            offers a way back out.
+          -->
+          <div
+            class="flex flex-wrap items-center justify-center gap-3 rounded-field border border-dashed px-5 py-4"
+            :class="
+              cvAccepted
+                ? 'border-success-500 bg-success-50'
+                : errors.cv
+                  ? 'border-danger bg-white'
+                  : 'border-ink-300 bg-white'
+            "
+          >
+            <svg
+              v-if="cvAccepted"
+              class="h-6 w-6 flex-none text-success-900"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
+              <path d="M14 3v5h5" />
+              <path d="M9.5 14l2 2 3.5-3.5" />
+            </svg>
+            <svg
+              v-else
+              class="h-6 w-6 flex-none text-brand-700"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M16.5 18H18a3.5 3.5 0 000-7 5 5 0 00-9.6-1.4A4 4 0 006.5 18H8" />
+              <path d="M12 21V11M8.5 14.5L12 11l3.5 3.5" />
+            </svg>
+
+            <div v-if="cvAccepted" class="flex max-w-full flex-col items-center gap-1">
+              <p class="max-w-full truncate text-[13.5px] font-semibold text-ink-800">
+                {{ cvFileName }}
+              </p>
+              <p class="text-[12.5px] text-success-900">{{ cvFileSize }} · toegevoegd</p>
+            </div>
+            <p v-else class="max-w-full truncate text-[13.5px] text-ink-600">
+              {{ cvFileName || 'Sleep bestanden hierheen of' }}
+            </p>
+
+            <input
+              ref="fileInput"
+              type="file"
+              accept=".pdf,.doc,.docx"
+              class="sr-only"
+              :aria-invalid="Boolean(errors.cv)"
+              @change="onFileChange"
+            >
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              <button type="button" class="btn-primary text-[13.5px]" @click="fileInput?.click()">
+                {{ cvFile ? 'Ander bestand kiezen' : 'Selecteer bestanden' }}
+              </button>
+              <button
+                v-if="cvFile"
+                type="button"
+                class="text-[13px] font-semibold text-ink-600 underline transition hover:text-ink-800"
+                @click="clearCv"
+              >
+                Verwijderen
+              </button>
+            </div>
+          </div>
+          <!-- Sized off the constant so the promise and the check can't drift. -->
+          <p class="mt-2.5 text-[12.5px] text-ink-500">
+            Pdf of Word, max. {{ MAX_CV_BYTES / 1024 / 1024 }} MB.
+          </p>
+          <p v-if="errors.cv" class="field-error" role="alert">{{ errors.cv }}</p>
+        </div>
+
+        <div>
+          <label for="sollicitatie-bron" class="field-label mb-1.5">
+            {{ werkenBij.apply.heardFromLabel }}
+          </label>
+          <select id="sollicitatie-bron" v-model="form.heardFrom" class="field-select-lg">
+            <option v-for="option in werkenBij.apply.heardFromOptions" :key="option" :value="option">
+              {{ option }}
+            </option>
+          </select>
+          <p v-if="errors.heardFrom" class="field-error">{{ errors.heardFrom }}</p>
+        </div>
+      </div>
 
       <div aria-hidden="true" class="absolute left-[-9999px]">
         <label for="sollicitatie-website">Laat dit veld leeg</label>
@@ -609,29 +713,30 @@ async function submit() {
         >
       </div>
 
-      <div>
-        <label class="mt-3.5 flex items-start gap-3 text-[13.5px] leading-normal">
-          <input
-            v-model="form.privacy"
-            type="checkbox"
-            class="mt-0.5 h-5 w-5 flex-none accent-accent-500"
-            :aria-invalid="Boolean(errors.privacy)"
-          >
-          <span>
-            Ik ga akkoord met het
-            <NuxtLink to="/privacy" class="underline">privacybeleid</NuxtLink>.<span
-              class="text-brand-700"
-            >(Vereist)</span>
-          </span>
-        </label>
-        <p v-if="errors.privacy" class="field-error">{{ errors.privacy }}</p>
+      <p v-if="status === 'error'" class="field-error mt-5" role="alert">{{ errorMessage }}</p>
+
+      <!-- `Vorige` on its own line above the full-width button, as in the
+           aanmeldformulier. -->
+      <div class="mt-6 flex flex-col items-start gap-3">
+        <button
+          v-if="step === 2"
+          type="button"
+          class="h-[38px] flex-none rounded-btn border border-field-line bg-ink-900 px-4 font-display text-[14px] leading-[14px] font-medium text-white transition hover:bg-ink-850"
+          @click="show(1)"
+        >
+          {{ werkenBij.apply.back }}
+        </button>
+        <button
+          type="submit"
+          class="btn-primary w-full py-4 hover:bg-ink-900 hover:text-white"
+          :disabled="status === 'pending' || status === 'success'"
+        >
+          <template v-if="step === 1">{{ werkenBij.apply.next }}</template>
+          <template v-else>
+            {{ status === 'pending' || status === 'success' ? 'Versturen…' : werkenBij.apply.submit }}
+          </template>
+        </button>
       </div>
-
-      <p v-if="status === 'error'" class="field-error" role="alert">{{ errorMessage }}</p>
-
-      <button type="submit" class="btn-primary w-full py-4 hover:bg-ink-900 hover:text-white" :disabled="status === 'pending' || status === 'success'">
-        {{ status === 'pending' || status === 'success' ? 'Versturen…' : 'Aanmelden' }}
-      </button>
     </form>
   </div>
 </template>

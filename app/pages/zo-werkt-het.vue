@@ -103,6 +103,12 @@ useSeo({
           >
             <img :src="step.icon" alt="" class="h-[50px] w-[50px] object-contain object-left">
             <div>
+              <!-- Who is involved in this step. -->
+              <p
+                class="mb-2 inline-block rounded-btn border border-line-ink bg-linen px-2 py-0.5 text-[12px] leading-[18px] font-semibold text-ink-800"
+              >
+                {{ step.who }}
+              </p>
               <h3 class="mb-2.5 text-[19px] leading-[26px] max-md:text-base">{{ step.title }}</h3>
               <p class="text-[13px]">{{ step.body }}</p>
             </div>
@@ -124,29 +130,6 @@ useSeo({
             {{ zoWerktHet.stepsLink.label }} <BtnArrow />
           </NuxtLink>
         </p>
-
-        <!-- A package in short: the rules on one line each, then the full page. -->
-        <div
-          class="mt-10 grid items-center gap-6 rounded-block border border-line-ink bg-white p-[22px] md:p-8 desk:grid-cols-[1fr_2fr] desk:gap-10 desk:px-9"
-        >
-          <div>
-            <h3 class="mb-2 text-xl leading-[1.3] desk:text-2xl">{{ zoWerktHet.packageSummary.title }}</h3>
-            <NuxtLink
-              :to="zoWerktHet.packageSummary.link.to"
-              class="inline-block border-b-[1.5px] border-ink-900/25 py-2 font-display text-[15px] font-bold text-ink-800"
-            >
-              {{ zoWerktHet.packageSummary.link.label }} →
-            </NuxtLink>
-          </div>
-          <div class="grid gap-4 md:grid-cols-3 md:gap-5">
-            <div v-for="point in zoWerktHet.packageSummary.points" :key="point.title">
-              <p class="mb-1 font-display text-base leading-[1.3] font-extrabold desk:text-[17px]">
-                {{ point.title }}
-              </p>
-              <p class="text-[15px] leading-6">{{ point.body }}</p>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
