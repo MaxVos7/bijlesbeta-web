@@ -314,6 +314,34 @@ step.
   that has not been checked against the portal yet. If saves 500 there,
   drafts never form and nothing on this side shows it.
 
+
+### Picking a draft up again
+
+A visitor who leaves the wizard halfway is written to once by the portal
+(`signup-drafts:remind` in `../bijlesbeta`: a mail and a WhatsApp message, about
+fifteen minutes after the draft was last touched). The link in both is
+`/api/aanmelding-verder/<token>`.
+
+- **The token is never in a page address.** It is all it takes to read the
+  draft's answers back, and a page URL is `page_location`, `$current_url` and
+  every ad tag. So the link is an API route that parks the token in a
+  short-lived httpOnly cookie and redirects to `/aanmelden/?verder=1`; the
+  wizard then asks `GET /api/aanmelding-concept`, which spends the cookie and
+  returns the draft. Under `/api/` so the trailing-slash middleware doesn't
+  301 it (a cached redirect with a token in it).
+- **What comes back is the wizard's own answers, not the portal payload.**
+  `signupPayload` only goes one way (six answers end up in
+  `location_indication`), so every draft save also sends `form`: the answers
+  under the wizard's names, which the portal stores without reading. Adding a
+  question needs nothing here; `restore` in `SignupForm` walks
+  `emptySignupValues()`.
+- **The visitor lands on the step after the last one they cleared**, with the
+  draft's token back in `useSignupDraft`, so further steps and the final
+  submit go into the same draft. The consent box is never restored.
+- **A dead link is not an error.** A draft that was finished or dismissed is a
+  404 on the portal and `draft: null` here, and the visitor gets the empty
+  wizard. The cookie is cleared either way, so a reload starts empty too.
+
 ### The office copy
 
 Every submission is mailed to the office, whether or not the portal took it.

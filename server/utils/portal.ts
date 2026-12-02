@@ -196,6 +196,57 @@ export async function fetchIntakeSlots(event: H3Event): Promise<IntakeSlot[]> {
   }
 }
 
+/** A half-finished aanmelding as the portal hands it back. */
+export type ResumedDraft = {
+  token: string
+  /** The highest step the visitor cleared; 0 is the proefles block. */
+  lastStep: number
+  /** The wizard's own answers, under the wizard's own names. Unchecked. */
+  form: Record<string, unknown>
+}
+
+/**
+ * A visitor's open draft, from the portal's `external-signup-draft/{token}`.
+ *
+ * `null` for everything that isn't one: an unknown token, a draft that has
+ * since become a registration or been dismissed, an unreachable portal. The
+ * caller's answer to all of them is the same — an empty wizard — so there is
+ * no reason to tell them apart. See "Picking a draft up again" in CLAUDE.md.
+ */
+export async function fetchSignupDraft(event: H3Event, token: string): Promise<ResumedDraft | null> {
+  const path = `/external-signup-draft/${encodeURIComponent(token)}`
+  const configured = portalConfig(event, path, {})
+  if (!configured.ok || !configured.config) return null
+
+  try {
+    const response = await $fetch<{ token?: unknown, last_step?: unknown, form?: unknown }>(path, {
+      baseURL: configured.config.url,
+      headers: { Accept: 'application/json', 'X-Secret-Key': configured.config.key },
+      timeout: 8_000,
+    })
+
+    if (typeof response?.token !== 'string' || !response.token) return null
+
+    const form = response.form
+    return {
+      token: response.token,
+      lastStep: Number.isInteger(response.last_step) ? Number(response.last_step) : 0,
+      form: form && typeof form === 'object' && !Array.isArray(form)
+        ? form as Record<string, unknown>
+        : {},
+    }
+  }
+  catch (error: any) {
+    const status = error?.status ?? error?.statusCode
+    // A 404 is the ordinary case of a link followed after the form was finished.
+    if (status !== 404) {
+      console.error('[form] reading a signup draft from the portal failed', { status })
+    }
+
+    return null
+  }
+}
+
 /**
  * Uploads a CV and returns the URL the portal can fetch it from.
  *

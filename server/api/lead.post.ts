@@ -96,6 +96,14 @@ export default defineEventHandler(async (event) => {
       account_name: lead.name,
       student_phone_number: phone,
       ...(lead.email ? { account_email: lead.email } : {}),
+      // The same three answers under the wizard's names, which is where
+      // `SignupForm` puts them when it is handed a lead; a visitor who never
+      // reaches the wizard still gets them back from the reminder's link.
+      form: {
+        contactFirstName: lead.name,
+        studentPhone: phone,
+        ...(lead.email ? { email: lead.email } : {}),
+      },
     }),
     sendLeadCopy(event, {
       to: useRuntimeConfig(event).officeEmail,
