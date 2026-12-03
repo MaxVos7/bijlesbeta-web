@@ -675,6 +675,11 @@ depart from parity with the old site, so don't measure them back:
   campaign page passes it in `copy`.
 - **Package cards end on the period total** (`periodTotal`), not on the
   "100% gratis" reassurance line, and the saving reads "t.o.v. losse lessen".
+- **`/tarieven` shows the price ladder, not the package cards.** It mounts
+  `PriceLadder` with `/actie-groningen`'s copy (no campaign offer) at the
+  campaign pages' 1008px, with `PackageExplainer` — the dashed pointer to
+  `/pakketten` — under it. The campaign pages don't carry that pointer.
+  `PricingSection` is still what `/actie-utrecht` and the landings use.
 - **The `/tarieven` hero photo no longer hangs past its band.** It takes the
   same 550px crop as `/zo-werkt-het`.
 - **"Een pakket in het kort" is gone from `/zo-werkt-het`.** The steps briefly
