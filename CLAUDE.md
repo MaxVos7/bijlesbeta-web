@@ -1261,6 +1261,19 @@ file. Its hero also opens on a dark photographic band, so it mounts
 `SiteHeader` itself with the `transparent` prop instead of going through the
 `default` layout; see `app/layouts/landing.vue`.
 
+`/openingsactie-utrecht` and `/bijles-in-utrecht` are one template,
+`UtrechtCampaign`, over two data files. The second is `/actie-groningen`'s
+copy and section order (`reviewsBelowSteps`) moved to Utrecht: its data
+spreads `actieGroningen` and writes only the lines that name the city or
+carry its urgency — six places left, a docent guaranteed before the
+January–May high season. Both are `noindex`, on the `bare` layout and out of
+`STATIC_PATHS`. Each has its own `spotsLeft`. `/bijles-in-utrecht` is a
+page file beside `bijles-[slug].vue`, whose pattern it also matches; the
+static route wins, so a landing with the slug `in-utrecht` would never render.
+It also carries `DrukteDashboard` under the pain band, mounted only when the
+data has a `drukte` key. Its "live" status follows the calendar — this month's
+level off `drukte.expected` — and its count is `spotsLeft`, set by hand.
+
 `/examentraining` is a one-off exam bootcamp page (`app/data/site.ts`'s
 `examentraining` object), separate from the ongoing weekly bijles. Two
 components picked up small optional props to support it rather than forking

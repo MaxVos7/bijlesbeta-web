@@ -2,8 +2,9 @@
  * The subject a visitor came in on, from an ad's `?vak=` parameter.
  *
  * A Google Ads campaign per subject points its final URL at e.g.
- * `/openingsactie-utrecht/?vak=wiskunde`, and the campaign pages narrow their
- * headline to that one subject. Read from the query during SSR, so the right
+ * `/openingsactie-utrecht/?vak=wiskunde` (a bare `?wiskunde` works too), and
+ * the campaign pages narrow their headline to that one subject —
+ * `/bijles-in-utrecht` narrows all of its subject-bearing copy. Read from the query during SSR, so the right
  * title is in the HTML and never flashes.
  *
  * It is kept in shared state rather than read off the URL each time, so it
@@ -24,8 +25,11 @@ export function useVak() {
   const route = useRoute()
   const vak = useState<Vak | null>('vak', () => null)
 
+  // `?vak=wiskunde`, or the subject as a bare key: `?wiskunde`.
   const fromQuery = String(route.query.vak ?? '').toLowerCase()
+  const bare = Object.keys(route.query).map((key) => key.toLowerCase()).find(isVak)
   if (isVak(fromQuery)) vak.value = fromQuery
+  else if (bare) vak.value = bare
 
   return vak
 }
