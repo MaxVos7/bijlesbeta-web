@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { laatstePlekkenUtrecht as page } from '~/data/laatste-plekken-utrecht'
+import { laatstePlekkenUtrechtFor } from '~/data/laatste-plekken-utrecht'
 
 /**
  * The Utrecht campaign for the weeks before the high season: `/actie-groningen`'s
@@ -13,9 +13,13 @@ import { laatstePlekkenUtrecht as page } from '~/data/laatste-plekken-utrecht'
  */
 definePageMeta({ layout: 'bare' })
 
+/** An ad's `?vak=` puts its subject in every line that can carry it. */
+const vak = useVak()
+const page = computed(() => laatstePlekkenUtrechtFor(vak.value))
+
 useSeo({
-  title: page.seoTitle,
-  description: page.seoDescription,
+  title: () => page.value.seoTitle,
+  description: () => page.value.seoDescription,
 })
 useHead({ meta: [{ name: 'robots', content: 'noindex, follow' }] })
 </script>

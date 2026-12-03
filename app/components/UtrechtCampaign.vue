@@ -2,10 +2,11 @@
 import type { openingsactieUtrecht } from '~/data/openingsactie-utrecht'
 import { contact, cookieConsent, tagline, type Review } from '~/data/site'
 import type PriceLadder from './PriceLadder.vue'
+import type DrukteDashboard from './DrukteDashboard.vue'
 
 /**
  * The body of a Utrecht campaign page: `/openingsactie-utrecht` and
- * `/laatste-plekken-utrecht` are this template over their own copy.
+ * `/bijles-in-utrecht` are this template over their own copy.
  *
  * A landing page for ad traffic, so the pages run it on the `bare` layout and
  * it brings its own chrome: a header with the logo and one CTA, and a footer
@@ -33,7 +34,12 @@ type Shape = Omit<typeof openingsactieUtrecht, 'priceLadder' | 'reviews' | 'pric
 defineProps<{
   /** `/actie-groningen`'s order: the reviews after the stappenplan instead of after the pain band. */
   reviewsBelowSteps?: boolean
-  page: Widen<Shape> & { priceLadder: InstanceType<typeof PriceLadder>['$props']['copy']; reviews: Review[] }
+  page: Widen<Shape> & {
+    priceLadder: InstanceType<typeof PriceLadder>['$props']['copy']
+    reviews: Review[]
+    /** The drukte dashboard under the pain band; only `/bijles-in-utrecht` has one. */
+    drukte?: InstanceType<typeof DrukteDashboard>['$props']['copy']
+  }
 }>()
 
 const analytics = useAnalytics()
@@ -244,6 +250,9 @@ onBeforeUnmount(() => observer?.disconnect())
         </div>
       </div>
     </section>
+
+    <!-- White like the pain band, whose bottom padding is its top gap. -->
+    <DrukteDashboard v-if="page.drukte" :copy="page.drukte" :cta="page.ctaLabel" />
 
     <section v-if="!reviewsBelowSteps" class="bg-sand px-[clamp(16px,4vw,24px)] py-[clamp(56px,7vw,88px)]">
       <div class="mx-auto max-w-[1000px]">
