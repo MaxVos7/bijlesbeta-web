@@ -10,8 +10,8 @@
  * in shared state, so the two can't disagree at a month boundary.
  *
  * The chart is one series on a 1–4 scale, so it has no legend: the level
- * names sit on the gridlines, height carries the level and the amber grows
- * stronger with it, each bar names itself on hover, and a screen reader gets
+ * names sit on the gridlines, height carries the level and the colour runs
+ * from green (room) to full amber (full), each bar names itself on hover, and a screen reader gets
  * the months as a plain list.
  */
 const props = defineProps<{
@@ -39,8 +39,12 @@ const thisMonth = useState('drukte-maand', () => new Date().getMonth())
 
 const levelCount = computed(() => props.copy.levels.length)
 
-/** One amber, stronger as it gets busier. Static strings, so Tailwind sees them. */
-const FILLS = ['bg-brand-500/35', 'bg-brand-500/55', 'bg-brand-500/80', 'bg-brand-500']
+/**
+ * Per level, quiet to full. Two colours only: green while there is room —
+ * the same green as the live dot — and full amber once it is busy; between
+ * busy and full only the height differs. Static strings, so Tailwind sees them.
+ */
+const FILLS = ['bg-success-500', 'bg-brand-500/50', 'bg-brand-500', 'bg-brand-500']
 
 const bars = computed(() =>
   Array.from({ length: props.copy.span }, (_, i) => {
