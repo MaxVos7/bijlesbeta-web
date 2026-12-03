@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actieGroningen } from '~/data/actie-groningen'
 import { heroPromises, packageExplainer, pricingNotes } from '~/data/site'
 
 useSeo({
@@ -59,7 +60,12 @@ useSeo({
     <div class="h-20 bg-white" />
 
     <section id="pakketten" class="bg-white px-[clamp(16px,4vw,40px)]">
-      <PricingSection />
+      <!-- The price ladder the campaign pages run, without a campaign's
+           offer, and with the pointer to /pakketten that those pages leave out. -->
+      <div class="mx-auto max-w-[1008px]">
+        <PriceLadder :copy="actieGroningen.priceLadder" />
+        <PackageExplainer class="mt-10" />
+      </div>
     </section>
 
     <div class="h-20 bg-white" />
