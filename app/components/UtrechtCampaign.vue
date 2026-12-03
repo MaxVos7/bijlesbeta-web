@@ -31,6 +31,8 @@ type Widen<T> = T extends string
 type Shape = Omit<typeof openingsactieUtrecht, 'priceLadder' | 'reviews' | 'pricingIntro' | 'pricingOffer' | 'looseLessonBlurb' | 'pricingAssurances'>
 
 defineProps<{
+  /** `/actie-groningen`'s order: the reviews after the stappenplan instead of after the pain band. */
+  reviewsBelowSteps?: boolean
   page: Widen<Shape> & { priceLadder: InstanceType<typeof PriceLadder>['$props']['copy']; reviews: Review[] }
 }>()
 
@@ -243,7 +245,7 @@ onBeforeUnmount(() => observer?.disconnect())
       </div>
     </section>
 
-    <section class="bg-sand px-[clamp(16px,4vw,24px)] py-[clamp(56px,7vw,88px)]">
+    <section v-if="!reviewsBelowSteps" class="bg-sand px-[clamp(16px,4vw,24px)] py-[clamp(56px,7vw,88px)]">
       <div class="mx-auto max-w-[1000px]">
         <div class="mb-[clamp(26px,3.5vw,38px)] text-center">
           <RatingLine centered class="mb-3" />
@@ -254,7 +256,12 @@ onBeforeUnmount(() => observer?.disconnect())
       </div>
     </section>
 
-    <section class="bg-white px-[clamp(16px,4vw,24px)] pt-[clamp(56px,7vw,88px)] pb-[clamp(56px,7vw,90px)]">
+    <!-- With the reviews moved down, this band sits straight under the white
+         pain band, which brings the gap. -->
+    <section
+      class="bg-white px-[clamp(16px,4vw,24px)] pb-[clamp(56px,7vw,90px)]"
+      :class="reviewsBelowSteps ? 'pt-0' : 'pt-[clamp(56px,7vw,88px)]'"
+    >
       <div class="mx-auto max-w-[1400px]">
         <div class="mb-[clamp(30px,4vw,46px)] text-center">
           <p class="kicker mb-2.5">{{ page.features.kicker }}</p>
@@ -311,6 +318,17 @@ onBeforeUnmount(() => observer?.disconnect())
             {{ page.steps.link }} <BtnArrow />
           </a>
         </p>
+      </div>
+    </section>
+
+    <section v-if="reviewsBelowSteps" class="bg-sand px-[clamp(16px,4vw,24px)] py-[clamp(56px,7vw,88px)]">
+      <div class="mx-auto max-w-[1000px]">
+        <div class="mb-[clamp(26px,3.5vw,38px)] text-center">
+          <RatingLine centered class="mb-3" />
+          <h2 class="text-[clamp(23px,2.6vw,28px)] tracking-[-0.025em]">{{ page.reviewsTitle }}</h2>
+        </div>
+
+        <ReviewCarousel :items="page.reviews" />
       </div>
     </section>
 

@@ -1262,10 +1262,12 @@ file. Its hero also opens on a dark photographic band, so it mounts
 `default` layout; see `app/layouts/landing.vue`.
 
 `/openingsactie-utrecht` and `/laatste-plekken-utrecht` are one template,
-`UtrechtCampaign`, over two data files; the second spreads the first and
-overrides only what its offer changes (six places left, a docent guaranteed
-before the January–May high season, no free week). Both are `noindex`, on the
-`bare` layout and out of `STATIC_PATHS`. Each has its own `spotsLeft`.
+`UtrechtCampaign`, over two data files. The second is `/actie-groningen`'s
+copy and section order (`reviewsBelowSteps`) moved to Utrecht: its data
+spreads `actieGroningen` and writes only the lines that name the city or
+carry its urgency — six places left, a docent guaranteed before the
+January–May high season. Both are `noindex`, on the `bare` layout and out of
+`STATIC_PATHS`. Each has its own `spotsLeft`.
 
 `/examentraining` is a one-off exam bootcamp page (`app/data/site.ts`'s
 `examentraining` object), separate from the ongoing weekly bijles. Two

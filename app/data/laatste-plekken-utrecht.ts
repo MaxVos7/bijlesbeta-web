@@ -1,124 +1,78 @@
-import { actieGroningen } from './actie-groningen'
+import { actieGroningen as groningen } from './actie-groningen'
 import { openingsactieUtrecht as opening } from './openingsactie-utrecht'
-
-const ladder = actieGroningen.priceLadder
 
 /**
  * `/laatste-plekken-utrecht` — the Utrecht campaign for the weeks before the
- * high season. It runs the opening campaign's page (`UtrechtCampaign`) and
- * shares everything that isn't about the offer with it: the pain band, the
- * reviews, the feature cards and the team block.
- *
- * The offer here is not a discount but a place: there are a handful of spots
- * left in Utrecht, and whoever signs up now is sure of a docent before the
- * high season (January to May) fills the roster.
+ * high season. Its copy and its section order are `/actie-groningen`'s, moved
+ * to Utrecht; what it adds is the urgency: a handful of places left, and a
+ * docent guaranteed for whoever signs up before the high season (January to
+ * May) fills the roster. Only the lines that name the city or carry that
+ * urgency are written here, so the rest can't drift from Groningen's.
  */
 
-/** How many pupils we can still place in Utrecht. Shown in six places. */
+/** How many pupils we can still place in Utrecht. Shown in five places. */
 export const spotsLeft = 6
 
 /** The busy months, worded once. */
 const highSeason = 'januari t/m mei'
 
+/** The promise the campaign adds to Groningen's lists. */
+const guarantee = 'Nu aanmelden: gegarandeerd een docent'
+
 export const laatstePlekkenUtrecht = {
-  ...opening,
+  ...groningen,
 
-  seoTitle: `Nog ${spotsLeft} plekken voor bijles in Utrecht`,
-  seoDescription: `We hebben nog ${spotsLeft} plekken voor bijles wiskunde, natuurkunde en scheikunde in Utrecht. Meld je nu aan en je bent zeker van een docent, vóór het hoogseizoen van ${highSeason}.`,
+  seoTitle: `Bijles in Utrecht: nog ${spotsLeft} plekken`,
+  seoDescription: `Bijles in wiskunde, natuurkunde en scheikunde in Utrecht, bij jou thuis door universitaire bèta-studenten. Nog ${spotsLeft} plekken: meld je nu aan en je bent zeker van een docent, vóór het hoogseizoen van ${highSeason}.`,
 
-  ctaLabel: 'Plek claimen',
-
+  /** Groningen's page has none of these three; they are this campaign's. */
   banner: `Nog ${spotsLeft} plekken in Utrecht · meld je nu aan en je bent zeker van een docent`,
   headerSpots: `Nog ${spotsLeft} plekken`,
   stickyBar: `Nog maar ${spotsLeft} plekken in Utrecht`,
 
   hero: {
-    badge: 'Nu aanmelden = zeker een docent',
-    title: {
-      ...opening.hero.title,
-      before: `Nog ${spotsLeft} plekken in Utrecht voor bijles `,
-    },
-    body: `Van ${highSeason} is het hoogseizoen: de toetsweken en eindexamens komen eraan en onze docenten in Utrecht raken vol. Meld je nu aan, dan heeft je kind een eigen docent voordat de drukte begint.`,
-    promises: [
-      'Nu aanmelden: gegarandeerd een docent',
-      'Gratis proefles, altijd 100% vrijblijvend',
-      'Bij jou thuis, door universitaire bèta-studenten',
-    ],
+    ...groningen.hero,
+    badge: `In Utrecht hebben we nog ${spotsLeft} plekken`,
+    promises: [guarantee, ...groningen.hero.promises],
   },
 
   heroForm: {
-    kicker: 'Bijles in Utrecht?',
-    title: 'Claim je plek en je gratis proefles.',
-    body: `Meld je nu aan en je bent zeker van een docent, ook als het straks druk is. Je begint met een gratis proefles en zit nergens aan vast.`,
+    kicker: 'Gratis proefles in Utrecht?',
+    title: groningen.heroForm.title,
+    body: `${groningen.heroForm.body} Meld je nu aan en je bent zeker van een docent, ook in het hoogseizoen van ${highSeason}.`,
+    /** Split so the count can take its own colour, like a live counter. */
     spots: { before: 'Nog ', count: spotsLeft, after: ' plekken beschikbaar in Utrecht' },
   },
 
-  pain: {
-    ...opening.pain,
-    turnTitle: 'Wacht niet tot de toetsweek.',
-    turnBody: `Hoe eerder je kind de draad weer oppakt, hoe kleiner de achterstand. En wie nu begint, heeft al een vaste docent wanneer in ${highSeason} iedereen er een zoekt.`,
-  },
-
   steps: {
-    ...opening.steps,
-    items: [
-      {
-        icon: '/img/stappen/stap-1-aanmelden.svg',
-        title: 'Stap 1: Aanmelden',
-        body: `Meld je aan via het formulier en claim een van de ${spotsLeft} plekken in Utrecht.`,
-      },
-      {
-        icon: '/img/stappen/stap-2-match.svg',
-        title: 'Stap 2: Match',
-        body: 'We gaan direct op zoek naar een docent in Utrecht die goed bij jou past. Je plek staat vast.',
-      },
-      {
-        icon: '/img/stappen/stap-3-proefles.svg',
-        title: 'Stap 3: Proefles',
-        body: 'Leer elkaar kennen en maak een plan voor de komende bijlessen. Gratis en vrijblijvend.',
-      },
-      {
-        icon: '/img/stappen/stap-4-bijles.svg',
-        title: 'Stap 4: Bijles',
-        body: 'Kies je pakket en houd je eigen docent, ook in het hoogseizoen.',
-      },
-    ],
+    ...groningen.steps,
+    items: groningen.steps.items.map((step) => ({ ...step, body: step.body.replace('Groningen', 'Utrecht') })),
   },
 
-  /** The plain ladder: this campaign has no discount, so no `offer`. */
-  priceLadder: {
-    ...ladder,
-    kicker: 'Tarieven · Utrecht',
-  },
+  /** Groningen's history, told from Utrecht. */
+  team: opening.team,
 
   trialCta: {
-    formTitle: 'Vul je gegevens in en claim je plek',
-    kicker: `Nog ${spotsLeft} plekken in Utrecht`,
-    title: 'Claim je plek vóór het hoogseizoen.',
-    body: `Van ${highSeason} zoekt iedereen bijles en raken onze docenten vol. Meld je nu aan, dan ben je zeker van een docent. De proefles is altijd 100% gratis.`,
-    promises: [
-      'Nu aanmelden: gegarandeerd een docent',
-      'Snel een proefles ingepland',
-      'Gratis en vrijblijvend kennismaken',
-    ],
+    ...groningen.trialCta,
+    kicker: 'Gratis proefles in Utrecht?',
+    body: `${groningen.trialCta.body} We hebben in Utrecht nog ${spotsLeft} plekken: meld je nu aan en je bent zeker van een docent, vóór het hoogseizoen van ${highSeason} begint.`,
+    promises: [guarantee, ...groningen.trialCta.promises],
   },
 
   faqs: [
     {
-      question: `Waarom zijn er maar ${spotsLeft} plekken?`,
+      question: `Waarom zijn er nog maar ${spotsLeft} plekken in Utrecht?`,
       lead: 'Omdat elke leerling een eigen docent krijgt.',
-      answer: `We nemen in Utrecht alleen leerlingen aan voor wie we een passende docent hebben. Op dit moment is er ruimte voor ${spotsLeft} nieuwe leerlingen.`,
+      answer: `We nemen alleen leerlingen aan voor wie we een passende docent hebben. Op dit moment is er in Utrecht ruimte voor ${spotsLeft} nieuwe leerlingen.`,
     },
     {
-      question: 'Wat gebeurt er als ik wacht tot het hoogseizoen?',
-      lead: 'Dan kunnen we geen docent garanderen.',
-      answer: `Van ${highSeason} is het de drukste periode van het jaar, met de toetsweken en de eindexamens. Onze docenten raken dan vol. Wie zich nu aanmeldt, heeft dan al een eigen docent.`,
+      question: 'Krijg ik zeker een docent als ik me nu aanmeld?',
+      lead: 'Ja!',
+      answer: `Meld je je nu aan, dan ben je zeker van een docent. Van ${highSeason} is het hoogseizoen en raken onze docenten vol; dan kunnen we dat niet meer garanderen.`,
     },
-    {
-      question: 'Moet ik meteen een pakket kiezen na de proefles?',
-      lead: 'Nee.',
-      answer: 'De proefles is 100% vrijblijvend. Wil je daarna doorgaan, dan kies je een pakket en houd je je docent.',
-    },
-    ...opening.faqs.slice(3),
+    // Groningen's second question promises docenten on short notice, which
+    // this page's own two questions replace.
+    groningen.faqs[0],
+    ...groningen.faqs.slice(2),
   ],
 } as const

@@ -2,7 +2,8 @@
 import { laatstePlekkenUtrecht as page } from '~/data/laatste-plekken-utrecht'
 
 /**
- * The Utrecht campaign for the weeks before the high season: a handful of
+ * The Utrecht campaign for the weeks before the high season: `/actie-groningen`'s
+ * copy and section order, moved to Utrecht, plus the urgency — a handful of
  * places left, and a docent guaranteed for whoever signs up now. The page
  * itself is `UtrechtCampaign`, shared with `/openingsactie-utrecht`.
  *
@@ -20,5 +21,5 @@ useHead({ meta: [{ name: 'robots', content: 'noindex, follow' }] })
 </script>
 
 <template>
-  <UtrechtCampaign :page="page" />
+  <UtrechtCampaign :page="page" reviews-below-steps />
 </template>
