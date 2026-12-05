@@ -1209,3 +1209,45 @@ export const excelTraining = {
     ],
   },
 } as const
+
+/**
+ * `/u-pas` — for Utrecht households with a U-pas, whose tegoed can be spent on
+ * bijles with us at Utrecht Science Park. Deliberately short: what it is,
+ * three steps, and the proefles block.
+ */
+export const uPas = {
+  seoTitle: 'Bijles met je U-pas',
+  seoDescription:
+    'Gebruik het tegoed van je U-pas voor bijles wiskunde, natuurkunde of scheikunde. 1-op-1 bijles op Utrecht Science Park, met een gratis proefles vooraf.',
+  hero: {
+    kicker: 'U-pas Utrecht',
+    title: 'Bijles met het tegoed van je U-pas',
+    intro:
+      'Heb je een U-pas? Dan kun je je tegoed gebruiken voor bijles wiskunde, natuurkunde of scheikunde bij Bijles Bèta. De bijles is 1-op-1 en vindt plaats op Utrecht Science Park.',
+    promises: [
+      'Betaal je bijles met het tegoed van je U-pas',
+      '1-op-1 bijles op Utrecht Science Park',
+      'De proefles is altijd gratis',
+    ],
+    cta: 'Gratis proefles',
+    imageAlt: 'Docent geeft 1-op-1 bijles aan een leerling',
+  },
+  steps: {
+    kicker: 'Zo werkt het',
+    title: 'In drie stappen aan de slag',
+    items: [
+      {
+        title: 'Meld je aan',
+        body: 'Vraag een gratis proefles aan en laat ons weten dat je een U-pas hebt.',
+      },
+      {
+        title: 'Gratis proefles',
+        body: 'Je maakt kennis met je docent op Utrecht Science Park. Dat kost je niets, ook geen tegoed.',
+      },
+      {
+        title: 'Bijles met je tegoed',
+        body: 'Bevalt het? Dan verrekenen we de bijlessen met het tegoed van je U-pas.',
+      },
+    ],
+  },
+} as const

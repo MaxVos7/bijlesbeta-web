@@ -29,6 +29,7 @@ const STATIC_PATHS = [
   '/docent-worden',
   '/examentraining',
   '/excel-training-groningen',
+  '/u-pas',
   '/kennisbank',
   '/privacy',
   '/algemene-voorwaarden',
