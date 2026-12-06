@@ -9,7 +9,7 @@ const analytics = useAnalytics()
 useSeo({
   title: 'Contact',
   description:
-    'Hoi! Mijn naam is Max en ik ben de contactpersoon van Bijles Bèta. Twijfel je ergens over? Of heb je een vraag. Neem dan nu contact op.',
+    'Hoi! Mijn naam is Thijmen en ik ben de contactpersoon van Bijles Bèta. Twijfel je ergens over? Of heb je een vraag. Neem dan nu contact op.',
 })
 </script>
 

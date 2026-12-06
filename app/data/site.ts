@@ -25,10 +25,10 @@ export const contact = {
   applicationsEmailHref: 'mailto:info@bijlesbeta.nl',
   /** The face beside the contact details on `/contact` and `/aanmelden`. */
   person: {
-    name: 'Max',
+    name: 'Thijmen',
     role: 'Contactpersoon Bijles Bèta',
     photo: '/img/contactpersoon.webp',
-    alt: 'Max, de contactpersoon van Bijles Bèta',
+    alt: 'Thijmen, de contactpersoon van Bijles Bèta',
   },
   address: {
     street: 'Noorderhaven 46',
@@ -270,7 +270,7 @@ export const contactPage = {
   kicker: 'Contact',
   title: 'Zo kan je ons bereiken',
   intro:
-    'Hoi! Mijn naam is Max en ik ben de contactpersoon van Bijles Bèta. Twijfel je ergens over of heb je een vraag? Neem dan nu contact op.',
+    'Hoi! Mijn naam is Thijmen en ik ben de contactpersoon van Bijles Bèta. Twijfel je ergens over of heb je een vraag? Neem dan nu contact op.',
   reachability:
     `Telefonisch of via WhatsApp bereikbaar op ${contact.phone}.`,
   faq: {
