@@ -52,6 +52,18 @@ const review = featuredReview
             {{ aanmeldenPage.title }}
           </h1>
 
+          <!-- Ours, not the live page's: who answers the two rows below. -->
+          <div class="my-1 flex items-center gap-4">
+            <ContactPortrait size="sm" />
+
+            <p class="min-w-0 text-[14px] leading-[21px] text-ink-700">
+              <span class="block font-display text-[15px] font-bold text-ink-800">
+                {{ aanmeldenPage.help.title }}
+              </span>
+              {{ aanmeldenPage.help.body }}
+            </p>
+          </div>
+
           <ul class="flex flex-col gap-2">
             <li v-for="row in [
               {

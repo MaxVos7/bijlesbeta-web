@@ -37,7 +37,24 @@ useSeo({
 
           <h1 class="mb-1 text-[32px] leading-[44px]">{{ contactPage.title }}</h1>
 
-          <p class="text-[14px] leading-[21px] text-ink-700">{{ contactPage.intro }}</p>
+          <!--
+            The portrait is ours, not the live page's: the intro speaks in the
+            first person, so it sits beside the face it belongs to. Stacked
+            below 480px, where the paragraph would be squeezed to a few words.
+          -->
+          <div class="flex flex-col gap-4 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-5">
+            <ContactPortrait />
+
+            <div class="min-w-0">
+              <p class="text-[14px] leading-[21px] text-ink-700">{{ contactPage.intro }}</p>
+              <p class="mt-2 font-display text-[15px] leading-[21px] font-bold">
+                {{ contact.person.name }}
+                <span class="font-sans text-[13px] font-normal text-ink-700">
+                  · {{ contact.person.role }}
+                </span>
+              </p>
+            </div>
+          </div>
 
           <!--
             The live icon list draws Font Awesome's `whatsapp` and `envelope`

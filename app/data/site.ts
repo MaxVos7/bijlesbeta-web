@@ -23,6 +23,13 @@ export const contact = {
   /** Sollicitaties go to a separate mailbox — shown beside the form on Docent worden. */
   applicationsEmail: 'info@bijlesbeta.nl',
   applicationsEmailHref: 'mailto:info@bijlesbeta.nl',
+  /** The face beside the contact details on `/contact` and `/aanmelden`. */
+  person: {
+    name: 'Max',
+    role: 'Contactpersoon Bijles Bèta',
+    photo: '/img/contactpersoon.webp',
+    alt: 'Max, de contactpersoon van Bijles Bèta',
+  },
   address: {
     street: 'Noorderhaven 46',
     postalCode: '9712 VL',
@@ -301,6 +308,11 @@ export const aanmeldenPage = {
    * — which left /aanmelden and /contact serving Google the same h1.
    */
   title: 'Meld je aan voor een gratis proefles',
+  /** Beside the portrait, above the WhatsApp and e-mail rows. */
+  help: {
+    title: 'Hulp nodig bij het aanmelden?',
+    body: `${contact.person.name} helpt je graag verder.`,
+  },
   reviewsTitle: 'Wat mensen van ons vinden',
   faq: {
     title: 'Veelgestelde vragen (FAQ)',

@@ -701,7 +701,10 @@ depart from parity with the old site, so don't measure them back:
 
 Still waiting on artwork: a sharper hero photo for `/over-ons` and the "boeken
 bij de voordeur" photo for `/tarieven`. The photo of Max on `/contact` was
-dropped. `persoonlijk-contact.webp` and `teamuitje-2025.webp` were supplied at
+dropped and later came back as `ContactPortrait`: the contact person in the
+boards' squircle (white border, `shadow-float`) beside the intro on `/contact`
+and above the contact rows on `/aanmelden`, from `contact.person`. Neither
+live page had it. `persoonlijk-contact.webp` and `teamuitje-2025.webp` were supplied at
 1024px and 1500px wide, so both are soft on a retina screen.
 
 ## Design work
