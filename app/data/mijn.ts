@@ -394,6 +394,26 @@ export const mijnPackages = {
   cancelledBanner: (date: string) => `Je pakket stopt op ${date}.`,
   cancelledStatus: (date: string) => `Opgezegd, stopt op ${date}`,
 
+  // Another plan from the next period on
+  changedBanner: (plan: string, hours: number, price: string, date: string) =>
+    `Vanaf ${date} heb je ${plan}: ${hours} uur per periode voor ${price}. Je lopende periode maak je af met je huidige pakket.`,
+  changeText: (date: string) => `Past een ander pakket beter? Wisselen kan altijd. Het nieuwe pakket gaat in op ${date}.`,
+  changeLink: 'Pakket wisselen',
+  changeTitle: 'Pakket wisselen',
+  changeBody: (date: string) => `Je lopende periode maak je af met je huidige pakket. Het nieuwe pakket gaat in op ${date}.`,
+  changeLegend: 'Kies je nieuwe pakket',
+  changePlan: (hours: number, price: string) => `${hours} uur per periode · ${price}`,
+  changeProRata: (weeks: number, hours: string, price: string) =>
+    `Eerste periode ${weeks} ${weeks === 1 ? 'lesweek' : 'lesweken'}: ${hours} voor ${price}`,
+  changeFacts: [
+    'Je tegoed blijft staan. Het kan niet groter worden dan de uren van je pakket.',
+    'De factuur krijg je zoals altijd aan het begin van de periode.',
+    'Tot de nieuwe periode begint kun je opnieuw wisselen.',
+  ],
+  changeRequired: 'Kies een pakket.',
+  changeSubmit: 'Wisselen',
+  changed: (plan: string, date: string) => `Je pakket is gewijzigd. Vanaf ${date} heb je ${plan}.`,
+
   // Cancel
   cancelText: (date: string) => `Wil je stoppen? Opzeggen kan t/m ${date}, een week voor het einde van de periode.`,
   cancelTextPlain: 'Wil je stoppen? Opzeggen kan tot een week voor het einde van de periode.',
@@ -586,11 +606,12 @@ export const mijnPackages = {
       ['Wat gebeurt er in de zomervakantie?', 'Je periode eindigt als de zomervakantie begint, en je betaalt naar rato voor de lesweken die je hebt gehad. Je nieuwe periode begint in de eerste lesweek na de zomer. Je tegoed blijft in de tussentijd staan.'],
       ['Mag ik meer uren volgen dan in mijn pakket zit?', 'Ja, dat kan altijd. Eerst gebruik je je eventuele tegoed. Daarna betaal je extra uren tegen de prijs van een extra uur. Die staan kort na het einde van je periode op je eerstvolgende factuur.'],
       ['Wat gebeurt er met uren die ik niet gebruik?', 'Die worden tegoed. Zolang je pakket loopt blijft het tegoed staan, en je kunt het in een volgende periode gebruiken. Je tegoed kan niet groter worden dan de uren van je pakket.'],
+      ['Kan ik van pakket wisselen?', 'Ja, vanaf de pakketpagina. Je lopende periode maak je af met het pakket dat je hebt; het nieuwe pakket gaat in met je volgende periode. Je tegoed blijft staan.'],
       ['Hoe stop ik mijn pakket?', 'Laat het ons uiterlijk een week voor het einde van je lopende periode weten. Je huidige periode maak je altijd af, daarna stopt je pakket. Laat je het later weten, dan begint er nog één periode.'],
       ['Hoe lang kan ik mijn tegoed nog gebruiken na het stoppen?', 'Nog twee weken na het einde van je laatste periode. Daarna vervalt het tegoed.'],
     ],
     closingTitle: 'Wil je iets aan je pakket veranderen?',
-    closingBody: 'Je kunt je pakket opzeggen vanaf de pakketpagina. Vragen? Neem gerust contact met ons op.',
+    closingBody: 'Je kunt je pakket wisselen of opzeggen vanaf de pakketpagina. Vragen? Neem gerust contact met ons op.',
   },
 }
 

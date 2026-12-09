@@ -1585,6 +1585,12 @@ actually gets back — never rely on hiding a link.
 - **Children and trainings.** `leerlingen/nieuw` and `leerlingen/<id>/bewerken`
   share `MijnChildForm` (`POST`/`PATCH api/children`); `trainingen` lists the
   invitations (`api/trainings`) and saves the chosen sessions.
+- **Switching package is from the next period on.** `/mijn/pakketten/` posts
+  `package/<id>/change`; the running period is finished on the plan it has.
+  `enrollment.plan` is therefore the plan of the running period and
+  `enrollment.next_plan` the one that follows, and the dates and pro rata
+  amounts in the dialog come from `change` in `GET package` — don't work them
+  out here.
 - **Laravel needs `TRUSTED_PROXIES`** set to this server's IP, or every
   visitor shares one login throttle (6/min) — `X-Forwarded-For` is sent, but
   Laravel only believes it from a trusted proxy.
