@@ -5,8 +5,8 @@ import type { PackagePeriod, PackagePreview, PackageState } from '~/utils/mijn-t
 /*
   A customer's package with periods ("Pakket (nieuw)"), next to the old
   subscription page. From `GET api/package`: the running period and what has
-  been used of it, the payment, the next period, cancelling, and a suggestion
-  from a tutor waiting to be confirmed. Every action reloads the state.
+  been used of it, the payment, the next period, switching plan, cancelling, and
+  a suggestion from a tutor waiting to be confirmed. Every action reloads the state.
 */
 definePageMeta({ layout: 'mijn', middleware: ['mijn', 'mijn-customer', 'mijn-packages'] })
 useHead({ title: copy.title })
@@ -141,24 +141,41 @@ const pay = computed(() => (active.value ? paymentOf(active.value) : null))
 
 // ── Cancelling ──────────────────────────────────────────────────────
 const cancelOpen = ref(false)
+const changeOpen = ref(false)
 const dialog = ref<HTMLElement | null>(null)
 
-// The dialog takes focus when it opens, and Escape closes it wherever the focus is.
-watch(cancelOpen, async (open) => {
-  if (!open) return
+// A dialog takes focus when it opens, and Escape closes it wherever the focus is.
+watch([cancelOpen, changeOpen], async ([cancel, change]) => {
+  if (!cancel && !change) return
   await nextTick()
   dialog.value?.focus()
 })
 onMounted(() => window.addEventListener('keydown', closeOnEscape))
 onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
 function closeOnEscape(event: KeyboardEvent) {
-  if (event.key === 'Escape') cancelOpen.value = false
+  if (event.key !== 'Escape') return
+  cancelOpen.value = false
+  changeOpen.value = false
 }
 const stopsOn = computed(() => state.value?.cancel?.stops_on ?? null)
 /** The package stops after a later period than the running one: the customer is past the notice date. */
 const lateCancel = computed(() => !!state.value?.cancel?.is_late)
 const cancelDeadline = computed(() => state.value?.cancel?.deadline ?? null)
 const extraPeriod = computed(() => state.value?.cancel?.extra_period ?? null)
+
+// ── Another plan ────────────────────────────────────────────────────
+/** Null when the package does not renew or there is no other plan to switch to. */
+const change = computed(() => (enrollment.value?.status === 'running' ? state.value?.change ?? null : null))
+const nextPlan = computed(() => enrollment.value?.next_plan ?? null)
+const chosenPlan = ref<number | null>(null)
+const showChangeError = ref(false)
+
+function openChange() {
+  chosenPlan.value = null
+  showChangeError.value = false
+  actionError.value = ''
+  changeOpen.value = true
+}
 
 // ── A suggestion ────────────────────────────────────────────────────
 const preview = ref<PackagePreview | null>(null)
@@ -205,14 +222,15 @@ const busy = ref(false)
 const actionError = ref('')
 
 /** Posts an action, then shows its message and reloads. A 422 shows Laravel's own sentence. */
-async function act(path: string, message?: string | ((result: any) => string)) {
+async function act(path: string, message?: string | ((result: any) => string), body?: Record<string, unknown>) {
   busy.value = true
   actionError.value = ''
 
   try {
-    const result = await api<{ message?: string }>(path, { method: 'POST' })
+    const result = await api<{ message?: string }>(path, { method: 'POST', body })
     notice.value = (typeof message === 'function' ? message(result) : message) || result.message || ''
     cancelOpen.value = false
+    changeOpen.value = false
     agreed.value = false
     showAgreeError.value = false
     await load()
@@ -244,6 +262,19 @@ function rejectSuggestion() {
 function cancelPackage() {
   if (!enrollment.value) return
   return act(`package/${enrollment.value.id}/cancel`)
+}
+
+function changePackage() {
+  showChangeError.value = true
+  if (!enrollment.value || chosenPlan.value === null) return
+  return act(
+    `package/${enrollment.value.id}/change`,
+    (result: { data?: { next_plan?: { name: string } | null, next_plan_starts_on?: string | null } }) =>
+      result.data?.next_plan && result.data.next_plan_starts_on
+        ? copy.changed(result.data.next_plan.name, longDate(result.data.next_plan_starts_on))
+        : '',
+    { package_plan_id: chosenPlan.value },
+  )
 }
 
 const nextPay = computed(() => (next.value ? paymentOf(next.value) : null))
@@ -346,6 +377,10 @@ const nextPay = computed(() => (next.value ? paymentOf(next.value) : null))
 
         <p v-if="cancelled && enrollment?.ends_on" class="mt-6 rounded-card bg-brand-500/20 p-4 text-[15px] text-ink-900" role="status">
           {{ copy.cancelledBanner(longDate(enrollment.ends_on)) }}
+        </p>
+
+        <p v-if="nextPlan && enrollment?.next_plan_starts_on" class="mt-6 rounded-card bg-brand-500/20 p-4 text-[15px] text-ink-900" role="status">
+          {{ copy.changedBanner(nextPlan.name, nextPlan.hours_per_period, euros(nextPlan.price), longDate(enrollment.next_plan_starts_on)) }}
         </p>
 
         <div class="mt-7 grid items-start gap-6 md:grid-cols-3">
@@ -466,14 +501,64 @@ const nextPay = computed(() => (next.value ? paymentOf(next.value) : null))
           </div>
         </section>
 
+        <!-- Another plan -->
+        <div v-if="change" class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line-ink pt-6">
+          <p class="text-[14px] text-ink-700">{{ copy.changeText(longDate(change.starts_on)) }}</p>
+          <button type="button" class="font-display text-[14px] font-bold underline underline-offset-4" @click="openChange">{{ copy.changeLink }}</button>
+        </div>
+
         <!-- Cancel -->
-        <div v-if="state.cancel && enrollment?.status === 'running'" class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line-ink pt-6">
+        <div v-if="state.cancel && enrollment?.status === 'running'" class="flex flex-wrap items-center justify-between gap-4 border-t border-line-ink pt-6" :class="change ? 'mt-6' : 'mt-12'">
           <p class="text-[14px] text-ink-700">
             {{ lateCancel || !cancelDeadline ? copy.cancelTextPlain : copy.cancelText(longDate(cancelDeadline)) }}
           </p>
           <button type="button" class="font-display text-[14px] font-bold underline underline-offset-4" @click="cancelOpen = true; actionError = ''">{{ copy.cancelLink }}</button>
         </div>
       </template>
+
+      <!-- Change dialog -->
+      <div
+        v-if="changeOpen && change"
+        class="fixed inset-0 z-[100] grid place-items-center overflow-auto bg-ink-900/55 p-5"
+      >
+        <div ref="dialog" class="w-full max-w-[520px] rounded-block bg-white p-8 shadow-panel outline-none" role="dialog" aria-modal="true" aria-labelledby="change-title" tabindex="-1">
+          <h2 id="change-title" class="text-[24px] leading-[34px]">{{ copy.changeTitle }}</h2>
+          <p class="mt-3 text-[17px]">{{ copy.changeBody(longDate(change.starts_on)) }}</p>
+
+          <fieldset class="mt-5">
+            <legend class="font-display text-[15px] font-bold text-ink-900">{{ copy.changeLegend }}</legend>
+            <label
+              v-for="option in change.plans"
+              :key="option.id"
+              class="mt-3 flex cursor-pointer items-start gap-3 rounded-card p-4 ring-1"
+              :class="chosenPlan === option.id ? 'bg-brand-500/15 ring-brand-500' : 'ring-line-ink'"
+            >
+              <input v-model="chosenPlan" type="radio" name="mijn-change-plan" :value="option.id" class="mt-1 size-[18px] flex-none accent-ink-900">
+              <span>
+                <span class="block font-display text-[16px] font-bold text-ink-900">{{ option.name }}</span>
+                <span class="block text-[14px]">{{ copy.changePlan(option.hours_per_period, euros(option.price)) }}</span>
+                <span v-if="change.lesson_weeks !== 4" class="block text-[13px] text-ink-700">
+                  {{ copy.changeProRata(change.lesson_weeks, hoursLabel(option.period_hours), euros(option.period_price)) }}
+                </span>
+              </span>
+            </label>
+          </fieldset>
+          <p v-if="showChangeError && chosenPlan === null" class="field-error" role="alert">{{ copy.changeRequired }}</p>
+
+          <ul class="mt-5 flex flex-col gap-3 text-[15px]">
+            <li v-for="fact in copy.changeFacts" :key="fact" class="flex gap-3">
+              <span aria-hidden="true" class="flex-none font-extrabold text-success-900">✓</span>
+              <span>{{ fact }}</span>
+            </li>
+          </ul>
+
+          <p v-if="actionError" class="field-error mt-4" role="alert">{{ actionError }}</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button type="button" class="btn-primary" :disabled="busy" @click="changePackage">{{ copy.changeSubmit }}</button>
+            <button type="button" class="btn-secondary" :disabled="busy" @click="changeOpen = false">{{ copy.cancelBack }}</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Cancel dialog -->
       <div
