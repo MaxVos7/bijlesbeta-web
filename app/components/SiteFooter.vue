@@ -28,6 +28,9 @@ const subjectLinks = [
   { label: 'Natuurkunde', to: landingPath('natuurkunde-groningen') },
   { label: 'Scheikunde', to: landingPath('scheikunde-groningen') },
   { label: 'Bijles aan Huis', to: landingPath('aan-huis-groningen') },
+  // Not on the live footer this was measured from: Utrecht had no link from
+  // any page but its own campaign, so the landing was close to an orphan.
+  { label: 'Bijles in Utrecht', to: landingPath('aan-huis-utrecht') },
 ]
 </script>
 

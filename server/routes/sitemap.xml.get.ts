@@ -27,6 +27,7 @@ const STATIC_PATHS = [
   '/aanmelden',
   '/contact',
   '/docent-worden',
+  '/bijles-geven-utrecht',
   '/examentraining',
   '/excel-training-groningen',
   '/u-pas',

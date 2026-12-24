@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { actieGroningen } from '~/data/actie-groningen'
-import { heroPromises, packageExplainer, pricingNotes } from '~/data/site'
+import {
+  heroPromises,
+  looseLesson,
+  packageExplainer,
+  pricingAnswer,
+  pricingNotes,
+  pricingPlans,
+} from '~/data/site'
+
+const rates = pricingPlans.map((plan) => plan.price)
+const answer = pricingAnswer.body(Math.min(...rates), Math.max(...rates), looseLesson.price)
 
 useSeo({
   title: 'Tarieven',
@@ -65,6 +75,19 @@ useSeo({
       <div class="mx-auto max-w-[1008px]">
         <PriceLadder :copy="actieGroningen.priceLadder" />
         <PackageExplainer class="mt-10" />
+
+        <!-- The prices once more as a sentence: the ladder shows them, but a
+             search engine or an assistant quoting this page needs them said. -->
+        <div class="mt-10 max-w-[728px]">
+          <h2 class="mb-2 text-[22px] leading-[44px] tracking-[-0.025em]">{{ pricingAnswer.title }}</h2>
+          <p class="text-[15px] leading-[28px]">{{ answer }}</p>
+          <NuxtLink
+            :to="pricingAnswer.link.to"
+            class="mt-3 inline-block border-b-[1.5px] border-ink-900 pb-[3px] text-[15px] font-semibold"
+          >
+            {{ pricingAnswer.link.label }}&nbsp;&nbsp;→
+          </NuxtLink>
+        </div>
       </div>
     </section>
 

@@ -161,6 +161,11 @@ useSeo({
           </h3>
           <CheckList :items="werkenBij.apply.reasons" />
 
+          <p class="mt-4 text-[15px] leading-[28px]">
+            {{ werkenBij.utrecht.text }}
+            <NuxtLink :to="werkenBij.utrecht.to" class="border-b-[1.5px] border-ink-900 font-semibold">{{ werkenBij.utrecht.label }}</NuxtLink>.
+          </p>
+
           <a
             :href="contact.emailHref"
             class="mt-6 inline-flex items-center gap-3 self-start text-[17px] font-semibold text-ink-900 hover:text-accent-500"

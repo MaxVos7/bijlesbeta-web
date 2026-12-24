@@ -22,6 +22,8 @@
  * QuickLaTeX plugin the live site renders it with; `TeX.vue` renders it here.
  */
 
+import { parentArticles } from '~/data/kennisbank-ouders'
+
 export type Run =
   | string
   | { text: string; bold?: boolean; em?: boolean; sub?: boolean; sup?: boolean; link?: string }
@@ -97,7 +99,14 @@ export type Article = {
  *
  * The slug is the URL and the name is both the pill label and the page title.
  */
-export const kennisbankCategories = [
+export type KennisbankCategory = {
+  slug: string
+  name: string
+  /** Replaces the archive's standard intro and meta description. */
+  intro?: string
+}
+
+export const kennisbankCategories: readonly KennisbankCategory[] = [
   { slug: 'wiskunde', name: 'Wiskunde' },
   { slug: 'wiskunde-a', name: 'Wiskunde A' },
   { slug: 'natuurkunde', name: 'Natuurkunde' },
@@ -106,9 +115,16 @@ export const kennisbankCategories = [
   { slug: 'examenstof', name: 'Examenstof' },
   { slug: 'statistiek', name: 'Statistiek' },
   { slug: 'studietips', name: 'Studietips' },
-] as const
-
-export type KennisbankCategory = (typeof kennisbankCategories)[number]
+  // For the parent, not the pupil: cost, choosing, when bijles makes sense.
+  // Added in December 2026 (docs/SEO.md); the live site never had it.
+  // No docent wrote these and the name doesn't fit "Alle artikelen over …", so
+  // it brings its own line.
+  {
+    slug: 'voor-ouders',
+    name: 'Voor ouders',
+    intro: 'Alle artikelen voor ouders: wat bijles kost, wanneer het zinvol is en welke vergoedingen er zijn.',
+  },
+]
 
 export function findCategory(slug: string) {
   return kennisbankCategories.find((category) => category.slug === slug)
@@ -3560,6 +3576,8 @@ export const articles: Article[] = [
       },
     ],
   },
+  // The articles for parents live in their own file; see its header.
+  ...parentArticles,
 ]
 
 /**
@@ -3583,6 +3601,7 @@ export const filterTags = [
   'Statistiek',
   'Wiskunde',
   'Wiskunde A',
+  'Voor ouders',
 ] as const
 
 export function findArticle(slug: string) {

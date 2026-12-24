@@ -26,7 +26,8 @@ const posts = computed(() => articlesInCategory(slug.value))
 useSeo({
   title: () => category.value?.name ?? 'Kennisbank',
   description: () =>
-    `Alle artikelen over ${category.value?.name.toLowerCase()} uit de kennisbank van Bijles Bèta, uitgelegd door onze eigen docenten.`,
+    category.value?.intro
+    ?? `Alle artikelen over ${category.value?.name.toLowerCase()} uit de kennisbank van Bijles Bèta, uitgelegd door onze eigen docenten.`,
 })
 
 /** The other archives, so each page links onward rather than dead-ending. */
@@ -42,8 +43,11 @@ const others = computed(() => kennisbankCategories.filter((c) => c.slug !== slug
         </p>
         <h1 class="text-[26px] leading-[44px] md:text-[32px]">{{ category.name }}</h1>
         <p class="mt-4 text-[16px] leading-6 text-ink-muted md:max-w-[50%]">
-          Alle artikelen over {{ category.name.toLowerCase() }}, uitgelegd door onze eigen docenten
-          aan de hand van een voorbeeldvraag.
+          <template v-if="category.intro">{{ category.intro }}</template>
+          <template v-else>
+            Alle artikelen over {{ category.name.toLowerCase() }}, uitgelegd door onze eigen docenten
+            aan de hand van een voorbeeldvraag.
+          </template>
         </p>
       </div>
     </section>

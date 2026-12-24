@@ -1,0 +1,56 @@
+# Checks every pull request: types, form rules, build, and the form tests.
+# What the tests cover is in tests/README.md (Dutch).
+#
+# No secrets are used and none are needed: the site under test has no portal
+# key and no mail password, so nothing here can send anything.
+#
+# Actions are pinned to a commit, so a hijacked tag can't slip in.
+name: Controles
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Formulieren
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - name: Form rules agree with the endpoints
+        run: node scripts/check-form-rules.mjs
+
+      - run: npm run build
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm test
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: testrapport
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

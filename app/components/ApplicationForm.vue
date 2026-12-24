@@ -139,7 +139,24 @@ const errors = ref<Record<string, string>>({})
 const errorMessage = ref('')
 
 function onFileChange(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0] ?? null
+  setCv((event.target as HTMLInputElement).files?.[0] ?? null)
+}
+
+/*
+  The panel says "Sleep bestanden hierheen", so it has to take a file that is
+  dropped on it. Without this (and the `dragover` that allows it) the browser
+  opens the file instead, and everything typed so far is gone.
+*/
+function onDrop(event: DragEvent) {
+  const file = event.dataTransfer?.files[0]
+  if (!file) return
+
+  // Any earlier pick is replaced, and must be pickable again: see `clearCv`.
+  if (fileInput.value) fileInput.value.value = ''
+  setCv(file)
+}
+
+function setCv(file: File | null) {
   cvFile.value = file
 
   // Checked here as well as in the API route, so the applicant hears about a
@@ -560,6 +577,8 @@ async function submit() {
                   ? 'border-danger bg-white'
                   : 'border-ink-300 bg-white'
             "
+            @dragover.prevent
+            @drop.prevent="onDrop"
           >
             <svg
               v-if="cvAccepted"

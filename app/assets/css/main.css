@@ -528,8 +528,11 @@
   & :where(table) {
     @apply mb-5 w-full border-collapse border border-line-200 text-[13px];
   }
+  /* On a phone the 18px side padding leaves a three-column table less room
+     than its longest word needs, and it ran off the screen; the padding
+     halves there and a long word may hyphenate. */
   & :where(th, td) {
-    @apply border border-line-200 px-[18px] py-3.5 text-left;
+    @apply border border-line-200 px-[18px] py-3.5 text-left max-md:px-2.5 max-md:hyphens-auto;
   }
   & :where(thead th) {
     @apply font-bold;

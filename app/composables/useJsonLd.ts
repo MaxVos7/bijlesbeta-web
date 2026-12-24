@@ -1,4 +1,4 @@
-import { contact, socials } from '~/data/site'
+import { contact, ORGANISATION_AUTHOR, socials } from '~/data/site'
 
 /**
  * JSON-LD helpers.
@@ -52,7 +52,12 @@ export function useOrganisationJsonLd() {
       'addressLocality': contact.address.city,
       'addressCountry': 'NL',
     },
-    'areaServed': { '@type': 'City', 'name': 'Groningen' },
+    // Both cities the site sells bijles in; the address stays Groningen's,
+    // the one office there is.
+    'areaServed': [
+      { '@type': 'City', 'name': 'Groningen' },
+      { '@type': 'City', 'name': 'Utrecht' },
+    ],
     'sameAs': socials.map((social) => social.href),
   })
 }
@@ -85,7 +90,11 @@ export function useArticleJsonLd(article: {
     'headline': article.title,
     'description': article.excerpt,
     'datePublished': article.publishedAt,
-    'author': { '@type': 'Person', 'name': article.author },
+    // An article signed by the company itself names the organisation node,
+    // not a Person called "Bijles Bèta".
+    'author': article.author === ORGANISATION_AUTHOR
+      ? { '@id': `${origin()}/#organisation` }
+      : { '@type': 'Person', 'name': article.author },
     'publisher': { '@id': `${origin()}/#organisation` },
     'mainEntityOfPage': absolute(`/kennisbank/${article.slug}`),
     ...(article.coverImage ? { image: `${origin()}${article.coverImage}` } : {}),

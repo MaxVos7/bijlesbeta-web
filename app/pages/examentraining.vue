@@ -10,7 +10,7 @@ useSeo({
   absoluteTitle: true,
   title: 'Examentraining Groningen | Bijles Bèta',
   description:
-    'Onze examentraining geeft jou op het juiste moment wat je nodigt hebt voor een geslaagd eindexamen. Kleine klassen, ervaren docent.',
+    'Onze examentraining geeft jou op het juiste moment wat je nodig hebt voor een geslaagd eindexamen. Kleine klassen, ervaren docent.',
 })
 
 /*
