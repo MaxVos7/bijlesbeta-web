@@ -53,7 +53,7 @@ const ROUTES: Array<[method: string, pattern: RegExp]> = [
   ['GET', /^package$/],
   ['GET', /^package\/preview$/],
   ['POST', /^package$/],
-  ['POST', new RegExp(`^package/${ID}/(confirm|reject|cancel)$`)],
+  ['POST', new RegExp(`^package/${ID}/(confirm|reject|cancel|change)$`)],
 
   ['GET', /^schedule$/],
   ['POST', /^schedule\/(requests|no-match)$/],

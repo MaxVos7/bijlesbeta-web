@@ -103,7 +103,10 @@ export type PackagePeriod = {
 export type PackageEnrollment = {
   id: number
   status: 'pending' | 'running' | 'cancelled' | 'ended'
+  /** The plan of the running period. After a switch it stays the old one until `next_plan` starts. */
   plan: PackagePlan
+  next_plan: PackagePlan | null
+  next_plan_starts_on: string | null
   first_week: string
   cancelled_at: string | null
   ends_on: string | null
@@ -121,6 +124,14 @@ export type PackageState = {
     /** The last day cancelling still stops the package after the running period; null once `is_late`. */
     deadline: string | null
     extra_period: null | { starts_on: string, ends_on: string, lesson_weeks: number, price: number }
+  }
+  /** Switching to another plan: when it would start, and what that first period gives and costs per plan. */
+  change: null | {
+    starts_on: string
+    ends_on: string
+    lesson_weeks: number
+    is_truncated: boolean
+    plans: (PackagePlan & { period_hours: number, period_price: number })[]
   }
   plans: PackagePlan[]
   can_start: boolean
