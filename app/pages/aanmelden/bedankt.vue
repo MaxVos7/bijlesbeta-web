@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { signupActieCopy } from '~/data/signup'
 import { aanmeldenBedanktPage as page, contact, zoWerktHet } from '~/data/site'
 
 /**
@@ -23,8 +24,11 @@ useSeo({
 // sitemap, and deliberately not in `STATIC_PATHS`.
 useHead({ meta: [{ name: 'robots', content: 'noindex, follow' }] })
 
+// A campaign without a proefles says what happens next in its own words.
+const campaign = signupActieCopy[String(useRoute().query.actie ?? '')]?.bedankt
+
 // Stap 1 is the aanmelding the visitor just finished.
-const nextSteps = zoWerktHet.steps.slice(1)
+const nextSteps = campaign?.steps ?? zoWerktHet.steps.slice(1)
 
 // Set by `SignupForm` when the aanmelding also logged the visitor in.
 const loggedIn = useState('aanmelding-ingelogd', () => false)
@@ -56,7 +60,7 @@ const loggedIn = useState('aanmelding-ingelogd', () => false)
       <h1 class="text-[clamp(26px,2.9vw,32px)] leading-[44px] tracking-normal">
         {{ page.title }}
       </h1>
-      <p class="text-base leading-7 text-ink-700">{{ page.body }}</p>
+      <p class="text-base leading-7 text-ink-700">{{ campaign?.body ?? page.body }}</p>
 
       <h2 class="mt-6 text-[22px] leading-[44px] tracking-normal">{{ page.nextTitle }}</h2>
       <ol class="grid w-full gap-3 text-left">

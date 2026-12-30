@@ -148,7 +148,12 @@ watch(
 const heading = ref<HTMLElement | null>(null)
 
 const currentStep = computed(() => signupSteps[step.value - 1]!)
-const fields = computed(() => currentStep.value.fields(values))
+const fields = computed(() =>
+  currentStep.value.fields(values).map((field) => {
+    const hint = actieCopy?.hints?.[field.name]
+    return hint ? { ...field, hint } : field
+  }),
+)
 const isLastStep = computed(() => step.value === totalSteps)
 
 function fieldId(name: SignupTextKey | 'subjects') {
@@ -584,7 +589,11 @@ async function submit() {
     submission. `replace`, so Back doesn't return to an emptied wizard that
     invites the aanmelding a second time.
   */
-  await navigateTo('/aanmelden/bedankt/', { replace: true })
+  await navigateTo(
+    // Only a campaign with a thank-you of its own travels along.
+    { path: '/aanmelden/bedankt/', query: actieCopy?.bedankt ? { actie: String(actieParam) } : {} },
+    { replace: true },
+  )
 }
 </script>
 
@@ -597,7 +606,7 @@ async function submit() {
     <p
       class="text-center font-display text-[15px] leading-[15px] font-bold text-accent-500"
     >
-      {{ signupCopy.kicker }}
+      {{ actieCopy?.kicker ?? signupCopy.kicker }}
     </p>
     <h2 class="text-center text-[22px] leading-[44px] tracking-normal text-ink-900">
       {{ actieCopy?.title ?? signupCopy.title }}
@@ -644,7 +653,7 @@ async function submit() {
       >
         {{ currentStep.title }}
       </h3>
-      <p class="font-display text-[12.8px] leading-[19.2px]">{{ currentStep.intro }}</p>
+      <p class="font-display text-[12.8px] leading-[19.2px]">{{ actieCopy?.stepIntros?.[currentStep.id] ?? currentStep.intro }}</p>
 
       <div class="mt-5 grid gap-5">
         <div v-for="field in fields" :key="field.name">

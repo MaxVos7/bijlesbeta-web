@@ -645,10 +645,46 @@ export const signupSteps: SignupStep[] = [
  * greets them as nearly done rather than as a fresh start. An unknown key
  * falls back to `signupCopy`.
  */
-export const signupActieCopy: Record<string, { title: string; intro: string }> = {
+type ActieCopy = {
+  title: string
+  intro: string
+  /**
+   * The lines that otherwise promise a proefles, for a campaign that has none:
+   * the kicker, a step's intro by step id, a field's hint by field name, and
+   * the thank-you page. That page reads them off the same `actie` parameter.
+   */
+  kicker?: string
+  stepIntros?: Readonly<Record<string, string>>
+  hints?: Readonly<Record<string, string>>
+  bedankt?: { body: string; steps: readonly { title: string; body: string }[] }
+}
+
+export const signupActieCopy: Record<string, ActieCopy> = {
   utrecht: {
     title: 'Bijna klaar!',
     intro: 'We hebben nog wat gegevens nodig om een passende docent te vinden.',
+  },
+  /** `/bijles-in-groningen`; the key is `campaignKey` in its data file. */
+  'groningen-week': {
+    title: 'Bijna klaar!',
+    intro: 'We hebben nog wat gegevens nodig om een passende docent te vinden.',
+    kicker: 'Tijdelijk: eerste week gratis bij elk pakket',
+    stepIntros: {
+      gegevens: 'Laat je naam en telefoonnummer achter, dan nemen we contact met je op over je bijles.',
+      leerling_en_vak:
+        'Vertel ons voor wie de bijles is en met welk vak we kunnen helpen. Daarna neemt de docent contact op om de eerste les in te plannen.',
+    },
+    hints: {
+      studentPhone: 'Op dit nummer neemt de bijlesdocent contact met je op om de eerste les in te plannen.',
+    },
+    bedankt: {
+      body: 'We hebben je aanmelding goed ontvangen. We nemen binnenkort contact met je op om je eerste les in te plannen.',
+      steps: [
+        { title: 'We zoeken je docent', body: 'We gaan direct op zoek naar een docent die goed bij je past.' },
+        { title: 'Je pakket start', body: 'Je krijgt de factuur met de gratis week eraf. Je kunt al beginnen voordat je hebt betaald.' },
+        { title: 'Je eerste les', body: 'Niet tevreden met de eerste les? Laat het ons weten, dan krijg je die terugbetaald.' },
+      ],
+    },
   },
 }
 

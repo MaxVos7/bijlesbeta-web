@@ -34,7 +34,8 @@ const props = withDefaults(
       noDiscount: string
       /** A campaign's free week. Without one the ladder shows the plain prices. */
       offer?: {
-        lastDay: string
+        /** Fills `{dagen}` in `title`; an offer without an end date leaves both out. */
+        lastDay?: string
         title: string
         saving: string
         firstMonth: string
@@ -47,6 +48,8 @@ const props = withDefaults(
       included: { title: Copy; items: readonly Copy[] }
       terms: { title: string; items: readonly Copy[] }
       cta: string
+      /** The line beside the button, for a page that can't use the sitewide one. */
+      note?: string
       help: { before: string; link: string }
     }
     href?: string
@@ -57,7 +60,7 @@ const props = withDefaults(
 
 const analytics = useAnalytics()
 const offer = props.copy.offer
-const fill = offer ? useDaysLeft(offer.lastDay).fill : (text: string) => text
+const fill = offer?.lastDay ? useDaysLeft(offer.lastDay).fill : (text: string) => text
 
 /** The undiscounted rate every saving is measured against. */
 const baseRate = looseLesson.price
@@ -197,7 +200,7 @@ const selected = computed(() => tiers.value.find((t) => t.slug === selectedSlug.
       <div class="flex flex-wrap items-center justify-between gap-6">
         <div class="flex flex-wrap items-center gap-4">
           <a :href="href" class="btn-primary btn-lg">{{ copy.cta }} <BtnArrow /></a>
-          <CtaNote />
+          <CtaNote :text="copy.note" />
         </div>
         <p class="text-[15px] leading-[28px]">
           {{ copy.help.before }}
@@ -303,7 +306,7 @@ const selected = computed(() => tiers.value.find((t) => t.slug === selectedSlug.
            CTA to the foot of a phone, and two would stack. -->
       <div class="flex flex-col items-center gap-3">
         <a :href="href" class="btn-primary btn-lg w-full">{{ copy.cta }} <BtnArrow /></a>
-        <CtaNote />
+        <CtaNote :text="copy.note" />
       </div>
     </div>
   </div>

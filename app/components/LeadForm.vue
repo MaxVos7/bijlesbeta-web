@@ -35,8 +35,14 @@ const props = withDefaults(
      * can greet the visitor in the campaign's words — see `signupActieCopy`.
      */
     actie?: string
+    /** The button's words, for a campaign that offers something else than a proefles. */
+    submitLabel?: string
+    /** `row` sets the fields and the button side by side from `desk` up. */
+    layout?: 'stack' | 'row'
+    /** Leaves out the optional privacy checkbox, on a page that links the policy elsewhere. */
+    hideConsent?: boolean
   }>(),
-  { source: '', positie: 'trial_cta', actie: undefined },
+  { source: '', positie: 'trial_cta', actie: undefined, submitLabel: 'Proefles claimen', layout: 'stack' },
 )
 
 const uid = useId()
@@ -166,7 +172,7 @@ async function handOff() {
       and a recording of somebody filling it in has no use that justifies
       holding them. See the note in `app/plugins/posthog.client.ts`.
     -->
-    <form class="ph-no-capture flex flex-col gap-3.5" novalidate @submit.prevent="submit">
+    <form class="ph-no-capture flex flex-col gap-3.5" :class="layout === 'row' && 'desk:grid desk:grid-cols-[1fr_1fr_1fr_auto]'" novalidate @submit.prevent="submit">
       <label class="sr-only" :for="`${uid}-name`">Naam</label>
       <input :id="`${uid}-name`" v-model="form.name" :maxlength="LEAD_MAX.name" class="field-input mt-0" type="text" placeholder="Naam" autocomplete="name">
 
@@ -176,7 +182,7 @@ async function handOff() {
       <label class="sr-only" :for="`${uid}-email`">E-mailadres</label>
       <input :id="`${uid}-email`" v-model="form.email" :maxlength="LEAD_MAX.email" class="field-input mt-0" type="email" placeholder="E-mailadres" autocomplete="email">
 
-      <label class="group flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-normal text-ink-700">
+      <label v-if="!hideConsent" class="group flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-normal text-ink-700" :class="layout === 'row' && 'desk:order-last desk:col-span-full'">
         <input v-model="form.consent" class="sr-only" type="checkbox">
         <span
           class="mt-px flex h-[18px] w-[18px] flex-none items-center justify-center rounded border-[1.5px] border-field-line bg-white transition group-has-[:checked]:border-accent-500 group-has-[:checked]:bg-accent-400 group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-accent-500"
@@ -205,14 +211,14 @@ async function handOff() {
         <input :id="`${uid}-website`" v-model="form.website" type="text" tabindex="-1" autocomplete="off">
       </div>
 
-      <p v-if="status === 'error'" class="text-[12.5px] text-danger" role="alert">{{ message }}</p>
+      <p v-if="status === 'error'" class="text-[12.5px] text-danger" :class="layout === 'row' && 'desk:order-last desk:col-span-full'" role="alert">{{ message }}</p>
 
       <button
         type="submit"
         class="btn-primary w-full py-[17px] leading-[15px]"
         :disabled="status === 'pending'"
       >
-        {{ status === 'pending' ? 'Even geduld…' : 'Proefles claimen' }}
+        {{ status === 'pending' ? 'Even geduld…' : submitLabel }}
       </button>
     </form>
   </div>

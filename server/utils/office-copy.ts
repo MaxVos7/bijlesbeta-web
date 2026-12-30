@@ -115,12 +115,16 @@ export async function sendLeadCopy(
     /** Who sent it, for the subject line and the reply-to. */
     from: { name: string, email: string }
     rows: Row[]
+    /** What the page offered, so the office doesn't ring about something else. */
+    offer?: string
   },
 ): Promise<boolean> {
-  const { to, from, rows } = options
+  const { to, from, rows, offer = 'Gratis proefles' } = options
 
   const body = [
-    'NIEUWE LEAD via het proefles-blok. Deze persoon is doorgestuurd naar het',
+    `Aanbod op de pagina: ${offer}`,
+    '',
+    'NIEUWE LEAD via het korte formulier. Deze persoon is doorgestuurd naar het',
     'aanmeldformulier — als daar niets binnenkomt, bel of app deze gegevens na.',
     '',
     '─'.repeat(48),
@@ -133,7 +137,7 @@ export async function sendLeadCopy(
 
   return sendMail(event, {
     to,
-    subject: `Gratis proefles: ${from.name}`,
+    subject: `${offer}: ${from.name}`,
     text: body,
     replyTo: from.email || undefined,
   })

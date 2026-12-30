@@ -1346,6 +1346,24 @@ It also carries `DrukteDashboard` under the pain band, mounted only when the
 data has a `drukte` key. Its "live" status follows the calendar — this month's
 level off `drukte.expected` — and its count is `spotsLeft`, set by hand.
 
+`/bijles-in-groningen` is a page of its own, not that template
+(`app/data/bijles-in-groningen.ts`). It offers the first week
+free with every package (1, 2 or 3 hours off the invoice) and pays the first
+lesson back if it disappoints. **It offers no proefles, and nothing after it
+may either**: its `actie` key `groningen-week` swaps those lines in the wizard
+and on `/aanmelden/bedankt/` through `signupActieCopy`, and `/api/lead` puts
+the offer in the subject of the office mail. It says the offer is
+temporary, for exam preparation only and `vol = vol`, but claims no count of
+places and no end date, because neither was set. The hero
+opens on the offer and the pain block follows the form. Its two forms leave
+out the optional privacy checkbox (`hideConsent`); the footer links the
+policy and the wizard's last step still asks for consent. Its packages
+are the `PriceLadder` of `/bijles-in-utrecht` with the free week on them. Its
+FAQ reads the sitewide `faqs` and follows `/pakketten` for the package rules,
+and so do its "Goed om te weten" lines: the ones in `actie-groningen.ts` (also
+on `/tarieven` and `/bijles-in-utrecht`) still give the rules from before
+`/pakketten`, as do the algemene voorwaarden.
+
 `/examentraining` is a one-off exam bootcamp page (`app/data/site.ts`'s
 `examentraining` object), separate from the ongoing weekly bijles. Two
 components picked up small optional props to support it rather than forking

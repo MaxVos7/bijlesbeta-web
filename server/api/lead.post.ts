@@ -108,6 +108,10 @@ export default defineEventHandler(async (event) => {
     sendLeadCopy(event, {
       to: useRuntimeConfig(event).officeEmail,
       from: { name: lead.name, email: lead.email },
+      // The one page that promises no proefles; see `app/data/bijles-in-groningen.ts`.
+      ...(lead.page?.startsWith('/bijles-in-groningen') && {
+        offer: 'Eerste week gratis, geen proefles',
+      }),
       rows: [
         ['Naam', lead.name],
         ['Telefoonnummer', phone],
